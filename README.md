@@ -11,7 +11,7 @@
 
 | Membro · Member | Nº | Entidade · Entity | Endpoints da API pública (lista · um item) · Public API endpoints (list · one item) |
 |---|---|---|---|
-| Tiago | … | … | … |
+| Tiago Silva | … | … | … |
 | Eduardo Sousa | … | … | … |
 | Diogo Costa | … | … | … |
 | Diogo Silva | … | … | … |
