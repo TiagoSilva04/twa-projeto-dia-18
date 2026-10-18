@@ -11,10 +11,10 @@
 
 | Membro · Member | Nº | Entidade · Entity | Endpoints da API pública (lista · um item) · Public API endpoints (list · one item) |
 |---|---|---|---|
-| Tiago Silva | … | … | … |
-| Eduardo Sousa | … | … | … |
-| Diogo Costa | … | … | … |
-| Diogo Silva | … | … | … |
+| Tiago Silva | a22409037 | Equipas | … |
+| Eduardo Sousa | a22409045 | Jogadores | … |
+| Diogo Costa | a22409971 | Ligas | … |
+| Diogo Silva | a22410741 |Jogos | … |
 
 **Uma entidade por membro**, de ponta a ponta: ecrãs Vue (M1), modelo e endpoints (M2), secção do relatório (M3) — e as perguntas da parte B do teste são sobre *a tua* entidade. · **One entity per member**, end to end: Vue screens (M1), model and endpoints (M2), report section (M3) — and your part B test questions are about *your* entity.
 
