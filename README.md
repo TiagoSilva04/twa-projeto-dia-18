@@ -12,8 +12,9 @@
 | Membro · Member | Nº | Entidade · Entity | Endpoints da API pública (lista · um item) · Public API endpoints (list · one item) |
 |---|---|---|---|
 | Tiago | … | … | … |
-| … | … | … | … |
-| … | … | … | … |
+| Eduardo Sousa | … | … | … |
+| Diogo Costa | … | … | … |
+| Diogo Silva | … | … | … |
 
 **Uma entidade por membro**, de ponta a ponta: ecrãs Vue (M1), modelo e endpoints (M2), secção do relatório (M3) — e as perguntas da parte B do teste são sobre *a tua* entidade. · **One entity per member**, end to end: Vue screens (M1), model and endpoints (M2), report section (M3) — and your part B test questions are about *your* entity.
 
