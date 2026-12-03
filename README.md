@@ -93,4 +93,4 @@ Substituímos os itens de exemplo pelos ecrãs de Jogadores e ligámos as rotas 
 
 ## Declaração de IA
 
-Foi usado o ChatGPT para implementar os ecrãs e a API de Jogadores, a configuração do servidor, o seed e os passos de arranque neste README. Foi verificada a compilação com `npm run build` e foram exercitadas as rotas HTTP com dados simulados. Falta validar o seed e a persistência num MongoDB local.
+Foi usado o ChatGPT para implementar os ecrãs e a API de Jogadores, a configuração do servidor, o seed e os passos de arranque neste README. Foi verificada a compilação com `npm run build`. Com MongoDB local, foram testados o seed duas vezes, os cinco métodos da API através do proxy do Vite, a pesquisa e paginação, a relação com Equipas, as respostas 400 e 404 e a persistência após reiniciar o servidor.
