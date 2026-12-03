@@ -7,12 +7,12 @@
 
 ## Grupo · Group
 
-**Turma:** Dia / Noite
+**Turma:** Dia
 
 | Membro · Member | Nº | Entidade · Entity | Endpoints da API pública (lista · um item) · Public API endpoints (list · one item) |
 |---|---|---|---|
 | Tiago Silva | a22409037 | Equipas | … |
-| Eduardo Sousa | a22409045 | Jogadores | … |
+| Eduardo Sousa | a22409045 | Jogadores | `searchplayers.php?p=...` · `lookupplayer.php?id=...` |
 | Diogo Costa | a22409971 | Ligas | … |
 | Diogo Silva | a22410741 |Jogos | … |
 
@@ -22,10 +22,10 @@
 
 | | |
 |---|---|
-| **Tema · Theme** | … |
-| **API pública (M1) · Public API (M1)** | … |
-| **URL base da API · API base URL** | `https://…` |
-| **Entidades (uma por membro) · Entities (one per member)** | … · … · … |
+| **Tema · Theme** | Desporto |
+| **API pública (M1) · Public API (M1)** | TheSportsDB |
+| **URL base da API · API base URL** | `https://www.thesportsdb.com/api/v1/json/123` |
+| **Entidades (uma por membro) · Entities (one per member)** | Equipas · Jogadores · Ligas · Jogos |
 
 Temas propostos (documentação · URL base) · Proposed themes (docs · base URL):
 
@@ -39,7 +39,7 @@ Temas propostos (documentação · URL base) · Proposed themes (docs · base UR
 | Meteorologia local · Local weather | Cidade/City · Estação/Station · Observação/Observation · Alerta/Alert · Utilizador/User | [Open-Meteo](https://open-meteo.com/en/docs) · `https://api.open-meteo.com/v1/` |
 | Música · Music | Artista/Artist · Álbum/Album · Faixa/Track · Playlist · Utilizador/User | [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) · `https://musicbrainz.org/ws/2/` |
 | Lançamentos espaciais · Space launches | Lançamento/Launch · Foguetão/Rocket · Agência/Agency · Missão/Mission · Plataforma/Pad | [Launch Library 2](https://ll.thespacedevs.com/docs/) · `https://ll.thespacedevs.com/2.3.0/` (15 pedidos/hora · 15 requests/hour) |
-| Desporto · Sports | Equipa/Team · Jogador/Player · Jogo/Match · Liga/League · Época/Season | [TheSportsDB](https://www.thesportsdb.com/free_sports_api) · `https://www.thesportsdb.com/api/v1/json/3/` (chave de teste `3` · test key `3`) |
+| Desporto · Sports | Equipa/Team · Jogador/Player · Jogo/Match · Liga/League · Época/Season | [TheSportsDB](https://www.thesportsdb.com/free_sports_api) · `https://www.thesportsdb.com/api/v1/json/123/` (chave de teste `123` · test key `123`) |
 
 **PT** — Escolham um tema da lista publicada no Moodle (*Temas do projeto*) ou proponham o vosso. Um tema próprio é aceite se a API pública **permitir CORS** e **não exigir chave**: ao entregar o URL do repositório no Moodle, escrevam o nome do tema e o URL da API no texto online da entrega; o docente aprova ou recusa no comentário de feedback. Até à aprovação, não contem com o tema.
 **EN** — Pick a theme from the list published on Moodle (*Project themes*) or propose your own. An own theme is accepted if the public API **allows CORS** and **needs no key**: when submitting the repository URL on Moodle, write the theme name and the API URL in the submission's online text; the lecturer approves or refuses it in the feedback comment. Do not count on the theme until it is approved.
@@ -54,37 +54,12 @@ npm run dev          # http://localhost:5173
 
 Requisitos · Requirements: Node.js 22 LTS, npm 10, Git.
 
-## Estrutura · Structure
+## Quem fez o quê
 
-```
-client/                      frontend Vue 3 + Vite + Vue Router (M1)
-├── src/
-│   ├── main.js              createApp(App).use(router).mount('#app')
-│   ├── App.vue              navegação + <RouterView> · navigation + <RouterView>
-│   ├── router.js            uma rota por ecrã (Aula 06) · one route per screen
-│   ├── Home.vue             página inicial: tema, grupo · home page: theme, group
-│   ├── api/getJSON.js       o fetch das fichas: res.ok + JSON · the fetch from the fichas
-│   └── entities/
-│       └── items/           ENTIDADE DE EXEMPLO · EXAMPLE ENTITY (apagar depois · delete afterwards)
-│           ├── api.js       os URLs desta entidade, e só aqui · this entity's URLs, nowhere else
-│           ├── ItemsList.vue
-│           └── ItemDetail.vue
-└── public/data/items.json   dados do exemplo · example data
-server/                      API Express + MongoDB — a partir da Aula 08 (M2) · from Aula 08 (M2)
-```
+| Membro responsável | Entidade | Contribuição neste marco |
+|---|---|---|
+| Eduardo Sousa | Jogadores | Lista, detalhe, formulário local e rotas em Vue |
 
-**Regra: uma pasta por entidade** em `client/src/entities/<entidade>/`, com `api.js`, `<Entidade>List.vue`, `<Entidade>Detail.vue` e, no M1, `<Entidade>Form.vue`. As rotas da entidade entram no `router.js` e o link na `App.vue` — ver os comentários. · **Rule: one folder per entity** in `client/src/entities/<entity>/`, with `api.js`, `<Entity>List.vue`, `<Entity>Detail.vue` and, for M1, `<Entity>Form.vue`. The entity's routes go in `router.js` and its link in `App.vue` — see the comments there.
+## Declaração de IA
 
-## Calendário · Calendar
-
-| Marco · Milestone | O quê · What | Peso · Weight | Prazo · Deadline |
-|---|---|---|---|
-| **M1** | Vue sobre a API pública: lista, detalhe, formulário, routing — um ecrã por membro · Vue over the public API: list, detail, form, routing — one screen per member | 10% | dom. · Sun 08/11/2026 |
-| **M2** | API própria Node + Express + MongoDB — uma entidade por membro, com relações; o frontend passa a usá-la · your own API — one entity per member, with relations; the frontend switches to it | 15% | dom. · Sun 06/12/2026 |
-| **M3** | PWA + Canvas + relatório ≤ 2 páginas + apresentação no workshop de 14/01 · PWA + Canvas + report ≤ 2 pages + presentation at the 14/01 workshop | 15% | dom. · Sun 17/01/2027 |
-
-**IA generativa · Generative AI:** permitida no projeto com **declaração obrigatória** no README e no relatório (o que, onde, como foi verificado). · allowed in the project with a **mandatory declaration** in the README and the report (what, where, how it was checked).
-
-## Declaração de IA · AI declaration
-
-…
+Foi usado o ChatGPT para implementar a entidade Jogadores e a navegação em Vue. Foi verificada a compilação com `npm run build` e consultada a API pública com a chave de teste atual (`123`).
