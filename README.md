@@ -44,22 +44,53 @@ Temas propostos (documentação · URL base) · Proposed themes (docs · base UR
 **PT** — Escolham um tema da lista publicada no Moodle (*Temas do projeto*) ou proponham o vosso. Um tema próprio é aceite se a API pública **permitir CORS** e **não exigir chave**: ao entregar o URL do repositório no Moodle, escrevam o nome do tema e o URL da API no texto online da entrega; o docente aprova ou recusa no comentário de feedback. Até à aprovação, não contem com o tema.
 **EN** — Pick a theme from the list published on Moodle (*Project themes*) or propose your own. An own theme is accepted if the public API **allows CORS** and **needs no key**: when submitting the repository URL on Moodle, write the theme name and the API URL in the submission's online text; the lecturer approves or refuses it in the feedback comment. Do not count on the theme until it is approved.
 
-## Como correr · How to run
+## Como correr
+
+Requisitos: Node.js 22 LTS, npm e MongoDB Community Server local. Com o MongoDB a correr, num terminal:
+
+```sh
+cd server
+cp .env.example .env
+npm install
+npm run seed
+npm run dev
+```
+
+Noutro terminal, a partir da raiz:
 
 ```sh
 cd client
 npm install
-npm run dev          # http://localhost:5173
+npm run dev
 ```
 
-Requisitos · Requirements: Node.js 22 LTS, npm 10, Git.
+Abrir o endereço indicado pelo Vite (habitualmente `http://localhost:5173`) e escolher **Jogadores**. Para testar o formulário, usar a equipa **Seleção de Portugal**, criada pelo seed. O servidor guarda a referência à equipa e devolve o nome no detalhe. O modelo mínimo `Equipa` usa a coleção `equipas` e deve ser integrado com o modelo do Tiago quando a funcionalidade de Equipas entrar no projeto.
+
+## API de Jogadores
+
+| Método | Endpoint | Resultado |
+|---|---|---|
+| GET | `/api/jogadores?page=1&q=Ronaldo` | Lista paginada, com pesquisa por nome |
+| GET | `/api/jogadores/:id` | Jogador com os dados da equipa |
+| POST | `/api/jogadores` | Cria o jogador e devolve 201 |
+| PUT | `/api/jogadores/:id` | Atualiza o jogador e devolve 200 |
+| DELETE | `/api/jogadores/:id` | Elimina o jogador e devolve 204 |
+
+No POST e no PUT, enviar um JSON com `nome`, `posicao`, `nacionalidade` e `equipa` (nome da equipa existente). Os erros de validação devolvem 400 com mensagens por campo. Os IDs mal formados ou inexistentes devolvem 404.
 
 ## Quem fez o quê
 
-| Membro responsável | Entidade | Contribuição neste marco |
+| Membro | Entidade | Contribuição nesta versão |
 |---|---|---|
-| Eduardo Sousa | Jogadores | Lista, detalhe, formulário local e rotas em Vue |
+| Eduardo Sousa | Jogadores | Ecrãs Vue, rotas, API CRUD, modelo Mongoose e dados iniciais. Base do servidor e ligação ao Vite para testar esta entidade. |
+| Tiago Silva | Equipas | Entidade atribuída. Nesta versão está incluído o modelo mínimo usado pela relação de Jogadores. |
+| Diogo Costa | Ligas | Entidade atribuída. |
+| Diogo Silva | Jogos | Entidade atribuída. |
+
+## O que corrigimos do M1
+
+Substituímos os itens de exemplo pelos ecrãs de Jogadores e ligámos as rotas à navegação. A versão M2 passou a ler e guardar dados pela API local. O seed carrega uma amostra de jogadores da Seleção de Portugal, preparada em `server/data/jogadores.json`.
 
 ## Declaração de IA
 
-Foi usado o ChatGPT para implementar a entidade Jogadores e a navegação em Vue. Foi verificada a compilação com `npm run build` e consultada a API pública com a chave de teste atual (`123`).
+Foi usado o ChatGPT para implementar os ecrãs e a API de Jogadores, a configuração do servidor, o seed e os passos de arranque neste README. Foi verificada a compilação com `npm run build` e foram exercitadas as rotas HTTP com dados simulados. Falta validar o seed e a persistência num MongoDB local.

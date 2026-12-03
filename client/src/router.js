@@ -8,6 +8,7 @@ const routes = [
   { path: '/', component: Home },
   { path: '/jogadores', component: JogadorList },
   { path: '/jogadores/new', component: JogadorEdit },
+  { path: '/jogadores/:id/edit', component: JogadorEdit },
   { path: '/jogadores/:id', component: JogadorDetail },
 ]
 

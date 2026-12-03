@@ -1,10 +1,27 @@
 <script setup>
-import { useRoute } from 'vue-router'
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useLoad } from '../../composables/useLoad.js'
-import { get } from './api.js'
+import { get, remove } from './api.js'
 
 const route = useRoute()
+const router = useRouter()
+const aApagar = ref(false)
+const erroApagar = ref('')
 const { data: jogador, loading, error, retry } = useLoad(() => get(route.params.id))
+async function apagar() {
+  if (!window.confirm('Queres apagar este jogador?')) return
+  aApagar.value = true
+  erroApagar.value = ''
+  try {
+    await remove(route.params.id)
+    await router.push('/jogadores')
+  } catch (err) {
+    erroApagar.value = err.message
+  } finally {
+    aApagar.value = false
+  }
+}
 </script>
 
 <template>
@@ -18,5 +35,8 @@ const { data: jogador, loading, error, retry } = useLoad(() => get(route.params.
       <dt>Nacionalidade</dt><dd>{{ jogador.nacionalidade || '—' }}</dd>
       <dt>Equipa</dt><dd>{{ jogador.equipa?.nome || '—' }}</dd>
     </dl>
+    <RouterLink :to="'/jogadores/' + jogador._id + '/edit'">Editar</RouterLink>
+    <button :disabled="aApagar" @click="apagar">Apagar</button>
+    <p v-if="erroApagar" role="alert">{{ erroApagar }}</p>
   </article>
 </template>

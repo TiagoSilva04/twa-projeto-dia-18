@@ -25,7 +25,8 @@ const isValid = computed(() => Object.keys(errors.value).length === 0)
     <p v-for="campo in campos" :key="campo.chave">
       <label :for="campo.chave">{{ campo.label }}</label>
       <input :id="campo.chave" v-model.trim="rascunho[campo.chave]"
-        required :minlength="campo.min" :maxlength="campo.max">
+        required :minlength="campo.min" :maxlength="campo.max" :placeholder="campo.chave === 'equipa' ? 'Seleção de Portugal' : undefined"
+        :aria-invalid="Boolean(errosServidor[campo.chave])">
       <span v-if="errosServidor[campo.chave]" role="alert">{{ errosServidor[campo.chave] }}</span>
     </p>
     <button :disabled="!isValid || aGuardar">Guardar</button>
