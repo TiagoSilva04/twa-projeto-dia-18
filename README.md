@@ -7,12 +7,12 @@
 
 ## Grupo · Group
 
-**Turma:** Dia / Noite
+**Turma:** Dia
 
 | Membro · Member | Nº | Entidade · Entity | Endpoints da API pública (lista · um item) · Public API endpoints (list · one item) |
 |---|---|---|---|
 | Tiago Silva | a22409037 | Equipas | … |
-| Eduardo Sousa | a22409045 | Jogadores | … |
+| Eduardo Sousa | a22409045 | Jogadores | `searchplayers.php?p=...` · `lookupplayer.php?id=...` |
 | Diogo Costa | a22409971 | Ligas | … |
 | Diogo Silva | a22410741 |Jogos | … |
 
@@ -22,10 +22,10 @@
 
 | | |
 |---|---|
-| **Tema · Theme** | … |
-| **API pública (M1) · Public API (M1)** | … |
-| **URL base da API · API base URL** | `https://…` |
-| **Entidades (uma por membro) · Entities (one per member)** | … · … · … |
+| **Tema · Theme** | Desporto |
+| **API pública (M1) · Public API (M1)** | TheSportsDB |
+| **URL base da API · API base URL** | `https://www.thesportsdb.com/api/v1/json/123` |
+| **Entidades (uma por membro) · Entities (one per member)** | Equipas · Jogadores · Ligas · Jogos |
 
 Temas propostos (documentação · URL base) · Proposed themes (docs · base URL):
 
@@ -39,52 +39,72 @@ Temas propostos (documentação · URL base) · Proposed themes (docs · base UR
 | Meteorologia local · Local weather | Cidade/City · Estação/Station · Observação/Observation · Alerta/Alert · Utilizador/User | [Open-Meteo](https://open-meteo.com/en/docs) · `https://api.open-meteo.com/v1/` |
 | Música · Music | Artista/Artist · Álbum/Album · Faixa/Track · Playlist · Utilizador/User | [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) · `https://musicbrainz.org/ws/2/` |
 | Lançamentos espaciais · Space launches | Lançamento/Launch · Foguetão/Rocket · Agência/Agency · Missão/Mission · Plataforma/Pad | [Launch Library 2](https://ll.thespacedevs.com/docs/) · `https://ll.thespacedevs.com/2.3.0/` (15 pedidos/hora · 15 requests/hour) |
-| Desporto · Sports | Equipa/Team · Jogador/Player · Jogo/Match · Liga/League · Época/Season | [TheSportsDB](https://www.thesportsdb.com/free_sports_api) · `https://www.thesportsdb.com/api/v1/json/3/` (chave de teste `3` · test key `3`) |
+| Desporto · Sports | Equipa/Team · Jogador/Player · Jogo/Match · Liga/League · Época/Season | [TheSportsDB](https://www.thesportsdb.com/free_sports_api) · `https://www.thesportsdb.com/api/v1/json/123/` (chave de teste `123` · test key `123`) |
 
 **PT** — Escolham um tema da lista publicada no Moodle (*Temas do projeto*) ou proponham o vosso. Um tema próprio é aceite se a API pública **permitir CORS** e **não exigir chave**: ao entregar o URL do repositório no Moodle, escrevam o nome do tema e o URL da API no texto online da entrega; o docente aprova ou recusa no comentário de feedback. Até à aprovação, não contem com o tema.
 **EN** — Pick a theme from the list published on Moodle (*Project themes*) or propose your own. An own theme is accepted if the public API **allows CORS** and **needs no key**: when submitting the repository URL on Moodle, write the theme name and the API URL in the submission's online text; the lecturer approves or refuses it in the feedback comment. Do not count on the theme until it is approved.
 
-## Como correr · How to run
+## Como correr
+
+Requisitos: Node.js 22 LTS, npm e MongoDB Community Server local. Com o MongoDB a correr, num terminal:
+
+```sh
+cd server
+cp .env.example .env
+npm install
+npm run seed
+npm run dev
+```
+
+Noutro terminal, a partir da raiz:
 
 ```sh
 cd client
 npm install
-npm run dev          # http://localhost:5173
+npm run dev
 ```
 
-Requisitos · Requirements: Node.js 22 LTS, npm 10, Git.
+Abrir o endereço indicado pelo Vite (habitualmente `http://localhost:5173`) e escolher **Jogadores** ou **Equipas**. O seed carrega pelo menos dez equipas de exemplo e uma equipa adicional usada pelos jogadores. O servidor guarda a referência à equipa e devolve o nome no detalhe.
 
-## Estrutura · Structure
+## API de Equipas
 
-```
-client/                      frontend Vue 3 + Vite + Vue Router (M1)
-├── src/
-│   ├── main.js              createApp(App).use(router).mount('#app')
-│   ├── App.vue              navegação + <RouterView> · navigation + <RouterView>
-│   ├── router.js            uma rota por ecrã (Aula 06) · one route per screen
-│   ├── Home.vue             página inicial: tema, grupo · home page: theme, group
-│   ├── api/getJSON.js       o fetch das fichas: res.ok + JSON · the fetch from the fichas
-│   └── entities/
-│       └── items/           ENTIDADE DE EXEMPLO · EXAMPLE ENTITY (apagar depois · delete afterwards)
-│           ├── api.js       os URLs desta entidade, e só aqui · this entity's URLs, nowhere else
-│           ├── ItemsList.vue
-│           └── ItemDetail.vue
-└── public/data/items.json   dados do exemplo · example data
-server/                      API Express + MongoDB — a partir da Aula 08 (M2) · from Aula 08 (M2)
-```
+| Método | Endpoint | Resultado |
+|---|---|---|
+| GET | `/api/equipas?page=1&q=Arsenal` | Lista paginada (10 por página), com pesquisa por nome, país, modalidade ou competição |
+| GET | `/api/equipas/:id` | Detalhe com jogadores associados |
+| POST | `/api/equipas` | Cria equipa e devolve 201 |
+| PUT | `/api/equipas/:id` | Atualiza equipa e devolve 200 |
+| DELETE | `/api/equipas/:id` | Apaga equipa e devolve 204; devolve 409 se tiver jogadores associados |
 
-**Regra: uma pasta por entidade** em `client/src/entities/<entidade>/`, com `api.js`, `<Entidade>List.vue`, `<Entidade>Detail.vue` e, no M1, `<Entidade>Form.vue`. As rotas da entidade entram no `router.js` e o link na `App.vue` — ver os comentários. · **Rule: one folder per entity** in `client/src/entities/<entity>/`, with `api.js`, `<Entity>List.vue`, `<Entity>Detail.vue` and, for M1, `<Entity>Form.vue`. The entity's routes go in `router.js` and its link in `App.vue` — see the comments there.
+Os campos de equipa são `nome` (obrigatório), `pais`, `modalidade`, `competicao`, `anoFormacao`, `estadio`, `urlEmblema` e `descricao`. Erros de validação devolvem 400 em JSON com mensagens por campo; IDs inválidos ou inexistentes devolvem 404 em JSON. A pesquisa e paginação são feitas no servidor.
 
-## Calendário · Calendar
+Os endpoints públicos usados no M1 foram `search_all_teams.php?l=English_Premier_League` (lista, limitada a 10 resultados na chave gratuita) e `lookupteam.php?id=...` (um item). A integração M2 passa a usar os dados locais persistidos no MongoDB. O seed inclui dez equipas de exemplo e pode ser executado novamente sem inserir duplicados.
 
-| Marco · Milestone | O quê · What | Peso · Weight | Prazo · Deadline |
-|---|---|---|---|
-| **M1** | Vue sobre a API pública: lista, detalhe, formulário, routing — um ecrã por membro · Vue over the public API: list, detail, form, routing — one screen per member | 10% | dom. · Sun 08/11/2026 |
-| **M2** | API própria Node + Express + MongoDB — uma entidade por membro, com relações; o frontend passa a usá-la · your own API — one entity per member, with relations; the frontend switches to it | 15% | dom. · Sun 06/12/2026 |
-| **M3** | PWA + Canvas + relatório ≤ 2 páginas + apresentação no workshop de 14/01 · PWA + Canvas + report ≤ 2 pages + presentation at the 14/01 workshop | 15% | dom. · Sun 17/01/2027 |
+## API de Jogadores
 
-**IA generativa · Generative AI:** permitida no projeto com **declaração obrigatória** no README e no relatório (o que, onde, como foi verificado). · allowed in the project with a **mandatory declaration** in the README and the report (what, where, how it was checked).
+| Método | Endpoint | Resultado |
+|---|---|---|
+| GET | `/api/jogadores?page=1&q=Ronaldo` | Lista paginada, com pesquisa por nome |
+| GET | `/api/jogadores/:id` | Jogador com os dados da equipa |
+| POST | `/api/jogadores` | Cria o jogador e devolve 201 |
+| PUT | `/api/jogadores/:id` | Atualiza o jogador e devolve 200 |
+| DELETE | `/api/jogadores/:id` | Elimina o jogador e devolve 204 |
 
-## Declaração de IA · AI declaration
+No POST e no PUT, enviar um JSON com `nome`, `posicao`, `nacionalidade` e `equipa` (nome da equipa existente). Os erros de validação devolvem 400 com mensagens por campo. Os IDs mal formados ou inexistentes devolvem 404.
 
-…
+## Quem fez o quê
+
+| Membro | Entidade | Contribuição nesta versão |
+|---|---|---|
+| Eduardo Sousa | Jogadores | Ecrãs Vue, rotas, API CRUD, modelo Mongoose e dados iniciais. Base do servidor e ligação ao Vite para testar esta entidade. |
+| Tiago Silva | Equipas | Ecrãs Vue, API CRUD, modelo Mongoose, pesquisa/paginação, relação com Jogadores e seed de equipas. |
+| Diogo Costa | Ligas | Entidade atribuída. |
+| Diogo Silva | Jogos | Entidade atribuída. |
+
+## O que corrigimos do M1
+
+Substituímos os itens de exemplo pelos ecrãs de Jogadores e Equipas e ligámos as rotas à navegação. As equipas M1 usam a TheSportsDB; a versão M2 passa a ler e guardar dados pela API local. O modelo mínimo de Equipa do PR de Jogadores foi ampliado na mesma coleção, mantendo o campo e a referência `Jogador.equipa`. O seed prepara equipas e uma amostra de jogadores em `server/data/`.
+
+## Declaração de IA
+
+Foi usada ajuda de IA no desenvolvimento desta implementação e na revisão da documentação. A validação registada corresponde apenas aos comandos e verificações executados localmente; consultar o estado dos testes no PR antes da entrega.

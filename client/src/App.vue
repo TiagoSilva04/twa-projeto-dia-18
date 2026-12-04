@@ -6,8 +6,8 @@
 <template>
   <nav>
     <RouterLink to="/">Home</RouterLink>
-    <RouterLink to="/items">Items</RouterLink>
-    <!-- <RouterLink to="/<entidade>"><Entidade></RouterLink> -->
+    <RouterLink to="/jogadores">Jogadores</RouterLink>
+    <RouterLink to="/equipas">Equipas</RouterLink>
   </nav>
   <RouterView />
 </template>
