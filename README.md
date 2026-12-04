@@ -11,7 +11,7 @@
 
 | Membro · Member | Nº | Entidade · Entity | Endpoints da API pública (lista · um item) · Public API endpoints (list · one item) |
 |---|---|---|---|
-| Tiago Silva | a22409037 | Equipas | … |
+| Tiago Silva | a22409037 | Equipas | `search_all_teams.php?l=English_Premier_League` · `lookupteam.php?id=...` |
 | Eduardo Sousa | a22409045 | Jogadores | `searchplayers.php?p=...` · `lookupplayer.php?id=...` |
 | Diogo Costa | a22409971 | Ligas | … |
 | Diogo Silva | a22410741 |Jogos | … |
