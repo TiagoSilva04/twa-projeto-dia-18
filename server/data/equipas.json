@@ -1,0 +1,12 @@
+[
+  { "idTheSportsDB": "133604", "nome": "Arsenal", "pais": "England", "modalidade": "Soccer", "competicao": "English Premier League", "anoFormacao": 1892, "estadio": "Emirates Stadium" },
+  { "idTheSportsDB": "133601", "nome": "Aston Villa", "pais": "England", "modalidade": "Soccer", "competicao": "English Premier League", "anoFormacao": 1874, "estadio": "Villa Park" },
+  { "idTheSportsDB": "134301", "nome": "Bournemouth", "pais": "England", "modalidade": "Soccer", "competicao": "English Premier League", "anoFormacao": 1890, "estadio": "Vitality Stadium" },
+  { "idTheSportsDB": "134355", "nome": "Brentford", "pais": "England", "modalidade": "Soccer", "competicao": "English Premier League", "anoFormacao": 1889, "estadio": "Brentford Community Stadium" },
+  { "idTheSportsDB": "133619", "nome": "Brighton and Hove Albion", "pais": "England", "modalidade": "Soccer", "competicao": "English Premier League", "anoFormacao": 1901, "estadio": "American Express Stadium" },
+  { "idTheSportsDB": "133610", "nome": "Chelsea", "pais": "England", "modalidade": "Soccer", "competicao": "English Premier League", "anoFormacao": 1905, "estadio": "Stamford Bridge" },
+  { "idTheSportsDB": "133625", "nome": "Coventry City", "pais": "England", "modalidade": "Soccer", "competicao": "English Premier League", "anoFormacao": 1883, "estadio": "The Coventry Building Society Arena" },
+  { "idTheSportsDB": "133632", "nome": "Crystal Palace", "pais": "England", "modalidade": "Soccer", "competicao": "English Premier League", "anoFormacao": 1905, "estadio": "Selhurst Park" },
+  { "idTheSportsDB": "133615", "nome": "Everton", "pais": "England", "modalidade": "Soccer", "competicao": "English Premier League", "anoFormacao": 1878, "estadio": "Hill Dickinson Stadium" },
+  { "idTheSportsDB": "133600", "nome": "Fulham", "pais": "England", "modalidade": "Soccer", "competicao": "English Premier League", "anoFormacao": 1879, "estadio": "Craven Cottage" }
+]

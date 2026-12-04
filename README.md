@@ -64,7 +64,21 @@ npm install
 npm run dev
 ```
 
-Abrir o endereço indicado pelo Vite (habitualmente `http://localhost:5173`) e escolher **Jogadores**. Para testar o formulário, usar a equipa **Seleção de Portugal**, criada pelo seed. O servidor guarda a referência à equipa e devolve o nome no detalhe. O modelo mínimo `Equipa` usa a coleção `equipas` e deve ser integrado com o modelo do Tiago quando a funcionalidade de Equipas entrar no projeto.
+Abrir o endereço indicado pelo Vite (habitualmente `http://localhost:5173`) e escolher **Jogadores** ou **Equipas**. O seed carrega pelo menos dez equipas de exemplo e uma equipa adicional usada pelos jogadores. O servidor guarda a referência à equipa e devolve o nome no detalhe.
+
+## API de Equipas
+
+| Método | Endpoint | Resultado |
+|---|---|---|
+| GET | `/api/equipas?page=1&q=Arsenal` | Lista paginada (10 por página), com pesquisa por nome, país, modalidade ou competição |
+| GET | `/api/equipas/:id` | Detalhe com jogadores associados |
+| POST | `/api/equipas` | Cria equipa e devolve 201 |
+| PUT | `/api/equipas/:id` | Atualiza equipa e devolve 200 |
+| DELETE | `/api/equipas/:id` | Apaga equipa e devolve 204; devolve 409 se tiver jogadores associados |
+
+Os campos de equipa são `nome` (obrigatório), `pais`, `modalidade`, `competicao`, `anoFormacao`, `estadio`, `urlEmblema` e `descricao`. Erros de validação devolvem 400 em JSON com mensagens por campo; IDs inválidos ou inexistentes devolvem 404 em JSON. A pesquisa e paginação são feitas no servidor.
+
+Os endpoints públicos usados no M1 foram `search_all_teams.php?l=English_Premier_League` (lista, limitada a 10 resultados na chave gratuita) e `lookupteam.php?id=...` (um item). A integração M2 passa a usar os dados locais persistidos no MongoDB. O seed inclui dez equipas de exemplo e pode ser executado novamente sem inserir duplicados.
 
 ## API de Jogadores
 
@@ -83,14 +97,14 @@ No POST e no PUT, enviar um JSON com `nome`, `posicao`, `nacionalidade` e `equip
 | Membro | Entidade | Contribuição nesta versão |
 |---|---|---|
 | Eduardo Sousa | Jogadores | Ecrãs Vue, rotas, API CRUD, modelo Mongoose e dados iniciais. Base do servidor e ligação ao Vite para testar esta entidade. |
-| Tiago Silva | Equipas | Entidade atribuída. Nesta versão está incluído o modelo mínimo usado pela relação de Jogadores. |
+| Tiago Silva | Equipas | Ecrãs Vue, API CRUD, modelo Mongoose, pesquisa/paginação, relação com Jogadores e seed de equipas. |
 | Diogo Costa | Ligas | Entidade atribuída. |
 | Diogo Silva | Jogos | Entidade atribuída. |
 
 ## O que corrigimos do M1
 
-Substituímos os itens de exemplo pelos ecrãs de Jogadores e ligámos as rotas à navegação. A versão M2 passou a ler e guardar dados pela API local. O seed carrega uma amostra de jogadores da Seleção de Portugal, preparada em `server/data/jogadores.json`.
+Substituímos os itens de exemplo pelos ecrãs de Jogadores e Equipas e ligámos as rotas à navegação. As equipas M1 usam a TheSportsDB; a versão M2 passa a ler e guardar dados pela API local. O modelo mínimo de Equipa do PR de Jogadores foi ampliado na mesma coleção, mantendo o campo e a referência `Jogador.equipa`. O seed prepara equipas e uma amostra de jogadores em `server/data/`.
 
 ## Declaração de IA
 
-Foi usado o ChatGPT para implementar os ecrãs e a API de Jogadores, a configuração do servidor, o seed e os passos de arranque neste README. Foi verificada a compilação com `npm run build`. Com MongoDB local, foram testados o seed duas vezes, os cinco métodos da API através do proxy do Vite, a pesquisa e paginação, a relação com Equipas, as respostas 400 e 404 e a persistência após reiniciar o servidor.
+Foi usada ajuda de IA no desenvolvimento desta implementação e na revisão da documentação. A validação registada corresponde apenas aos comandos e verificações executados localmente; consultar o estado dos testes no PR antes da entrega.

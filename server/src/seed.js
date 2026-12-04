@@ -6,7 +6,16 @@ import Jogador from './entities/jogadores/model.js'
 
 try {
   await ligarMongo()
+  const equipas = JSON.parse(await readFile(new URL('../data/equipas.json', import.meta.url), 'utf8'))
   const jogadores = JSON.parse(await readFile(new URL('../data/jogadores.json', import.meta.url), 'utf8'))
+
+  for (const dados of equipas) {
+    await Equipa.updateOne(
+      { nome: dados.nome }, { $setOnInsert: dados },
+      { upsert: true, runValidators: true }
+    )
+  }
+
   for (const { equipa: nomeEquipa, ...dados } of jogadores) {
     const equipa = await Equipa.findOneAndUpdate(
       { nome: nomeEquipa }, { $setOnInsert: { nome: nomeEquipa } },
@@ -17,7 +26,7 @@ try {
       { upsert: true, runValidators: true }
     )
   }
-  console.log(`Seed concluído para ${jogadores.length} jogadores.`)
+  console.log(`Seed concluído para ${equipas.length} equipas e ${jogadores.length} jogadores.`)
 } catch (err) {
   console.error(err.message)
   process.exitCode = 1

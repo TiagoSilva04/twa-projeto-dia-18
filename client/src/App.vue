@@ -7,7 +7,7 @@
   <nav>
     <RouterLink to="/">Home</RouterLink>
     <RouterLink to="/jogadores">Jogadores</RouterLink>
-    <!-- <RouterLink to="/<entidade>"><Entidade></RouterLink> -->
+    <RouterLink to="/equipas">Equipas</RouterLink>
   </nav>
   <RouterView />
 </template>
