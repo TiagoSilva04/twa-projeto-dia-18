@@ -3,11 +3,13 @@ import mongoose from 'mongoose'
 import { ligarMongo } from './db.js'
 import Equipa from './entities/equipas/model.js'
 import Jogador from './entities/jogadores/model.js'
+import Liga from './entities/ligas/model.js'
 
 try {
   await ligarMongo()
   const equipas = JSON.parse(await readFile(new URL('../data/equipas.json', import.meta.url), 'utf8'))
   const jogadores = JSON.parse(await readFile(new URL('../data/jogadores.json', import.meta.url), 'utf8'))
+  const ligas = JSON.parse(await readFile(new URL('../data/ligas.json', import.meta.url), 'utf8'))
 
   for (const dados of equipas) {
     await Equipa.updateOne(
@@ -26,7 +28,10 @@ try {
       { upsert: true, runValidators: true }
     )
   }
-  console.log(`Seed concluído para ${equipas.length} equipas e ${jogadores.length} jogadores.`)
+  for (const dados of ligas) {
+    await Liga.updateOne({ nome: dados.nome }, { $setOnInsert: dados }, { upsert: true, runValidators: true })
+  }
+  console.log(`Seed concluído para ${equipas.length} equipas, ${jogadores.length} jogadores e ${ligas.length} ligas.`)
 } catch (err) {
   console.error(err.message)
   process.exitCode = 1
