@@ -13,7 +13,7 @@
 |---|---|---|---|
 | Tiago Silva | a22409037 | Equipas | `search_all_teams.php?l=English_Premier_League` · `lookupteam.php?id=...` |
 | Eduardo Sousa | a22409045 | Jogadores | `searchplayers.php?p=...` · `lookupplayer.php?id=...` |
-| Diogo Costa | a22409971 | Ligas | … |
+| Diogo Costa | a22409971 | Ligas | `all_leagues.php?c=England` · `lookupleague.php?id=...` |
 | Diogo Silva | a22410741 |Jogos | … |
 
 **Uma entidade por membro**, de ponta a ponta: ecrãs Vue (M1), modelo e endpoints (M2), secção do relatório (M3) — e as perguntas da parte B do teste são sobre *a tua* entidade. · **One entity per member**, end to end: Vue screens (M1), model and endpoints (M2), report section (M3) — and your part B test questions are about *your* entity.
@@ -64,7 +64,7 @@ npm install
 npm run dev
 ```
 
-Abrir o endereço indicado pelo Vite (habitualmente `http://localhost:5173`) e escolher **Jogadores** ou **Equipas**. O seed carrega pelo menos dez equipas de exemplo e uma equipa adicional usada pelos jogadores. O servidor guarda a referência à equipa e devolve o nome no detalhe.
+Abrir o endereço indicado pelo Vite (habitualmente `http://localhost:5173`) e escolher **Jogadores**, **Equipas** ou **Ligas**. O seed carrega pelo menos dez equipas, dez ligas e uma equipa adicional usada pelos jogadores. O servidor guarda a referência à equipa e devolve o nome no detalhe.
 
 ## API de Equipas
 
@@ -92,18 +92,32 @@ Os endpoints públicos usados no M1 foram `search_all_teams.php?l=English_Premie
 
 No POST e no PUT, enviar um JSON com `nome`, `posicao`, `nacionalidade` e `equipa` (nome da equipa existente). Os erros de validação devolvem 400 com mensagens por campo. Os IDs mal formados ou inexistentes devolvem 404.
 
+## API de Ligas
+
+| Método | Endpoint | Resultado |
+|---|---|---|
+| GET | `/api/ligas?page=1&q=Portugal` | Lista paginada (10 por página), com pesquisa por nome, país, desporto, temporada ou divisão |
+| GET | `/api/ligas/:id` | Detalhe da liga e equipa campeã associada, quando indicada |
+| POST | `/api/ligas` | Cria uma liga e devolve 201 |
+| PUT | `/api/ligas/:id` | Atualiza uma liga e devolve 200 |
+| DELETE | `/api/ligas/:id` | Apaga uma liga e devolve 204 |
+
+Os campos são `nome` (obrigatório), `pais`, `desporto`, `temporada`, `divisao`, `equipaCampea` (nome de uma equipa já existente, opcional) e `descricao`. A referência à equipa campeã é guardada como relação Mongoose para `Equipa`. Erros de validação devolvem 400 em JSON; IDs inválidos ou inexistentes devolvem 404.
+
+No M1, a página também permite consultar ligas públicas na TheSportsDB por país (`all_leagues.php?c=...`) e consultar uma liga pelo identificador (`lookupleague.php?id=...`, função disponível na API da entidade). Os resultados públicos apresentados são apenas de consulta e não são guardados automaticamente. A chave usada é `123`. No M2, o CRUD usa a API local e MongoDB. O seed de `server/data/ligas.json` insere dez ligas sem duplicar registos quando é executado novamente.
+
 ## Quem fez o quê
 
 | Membro | Entidade | Contribuição nesta versão |
 |---|---|---|
 | Eduardo Sousa | Jogadores | Ecrãs Vue, rotas, API CRUD, modelo Mongoose e dados iniciais. Base do servidor e ligação ao Vite para testar esta entidade. |
 | Tiago Silva | Equipas | Ecrãs Vue, API CRUD, modelo Mongoose, pesquisa/paginação, relação com Jogadores e seed de equipas. |
-| Diogo Costa | Ligas | Entidade atribuída. |
+| Diogo Costa | Ligas | Ecrãs Vue, rotas, consulta da TheSportsDB, API CRUD, modelo Mongoose, relação opcional com a equipa campeã e seed de ligas. |
 | Diogo Silva | Jogos | Entidade atribuída. |
 
 ## O que corrigimos do M1
 
-Substituímos os itens de exemplo pelos ecrãs de Jogadores e Equipas e ligámos as rotas à navegação. As equipas M1 usam a TheSportsDB; a versão M2 passa a ler e guardar dados pela API local. O modelo mínimo de Equipa do PR de Jogadores foi ampliado na mesma coleção, mantendo o campo e a referência `Jogador.equipa`. O seed prepara equipas e uma amostra de jogadores em `server/data/`.
+Substituímos os itens de exemplo pelos ecrãs de Jogadores e Equipas e ligámos as rotas à navegação. As equipas e as ligas M1 consultam a TheSportsDB; a versão M2 passa a ler e guardar dados pela API local. O modelo mínimo de Equipa do PR de Jogadores foi ampliado na mesma coleção, mantendo o campo e a referência `Jogador.equipa`. O seed prepara equipas e uma amostra de jogadores em `server/data/`.
 
 ## Declaração de IA
 

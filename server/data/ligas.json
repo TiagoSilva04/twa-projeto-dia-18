@@ -1,0 +1,12 @@
+[
+  { "nome": "Premier League", "pais": "England", "desporto": "Soccer", "temporada": "2026/2027", "divisao": "1.ª divisão", "idTheSportsDB": "4328" },
+  { "nome": "La Liga", "pais": "Spain", "desporto": "Soccer", "temporada": "2026/2027", "divisao": "1.ª divisão", "idTheSportsDB": "4335" },
+  { "nome": "Bundesliga", "pais": "Germany", "desporto": "Soccer", "temporada": "2026/2027", "divisao": "1.ª divisão", "idTheSportsDB": "4331" },
+  { "nome": "Serie A", "pais": "Italy", "desporto": "Soccer", "temporada": "2026/2027", "divisao": "1.ª divisão", "idTheSportsDB": "4332" },
+  { "nome": "Ligue 1", "pais": "France", "desporto": "Soccer", "temporada": "2026/2027", "divisao": "1.ª divisão", "idTheSportsDB": "4334" },
+  { "nome": "Primeira Liga", "pais": "Portugal", "desporto": "Soccer", "temporada": "2026/2027", "divisao": "1.ª divisão", "idTheSportsDB": "4344" },
+  { "nome": "Eredivisie", "pais": "Netherlands", "desporto": "Soccer", "temporada": "2026/2027", "divisao": "1.ª divisão", "idTheSportsDB": "4337" },
+  { "nome": "Liga Portugal 2", "pais": "Portugal", "desporto": "Soccer", "temporada": "2026/2027", "divisao": "2.ª divisão" },
+  { "nome": "Championship", "pais": "England", "desporto": "Soccer", "temporada": "2026/2027", "divisao": "2.ª divisão" },
+  { "nome": "MLS", "pais": "USA", "desporto": "Soccer", "temporada": "2026", "divisao": "1.ª divisão" }
+]
