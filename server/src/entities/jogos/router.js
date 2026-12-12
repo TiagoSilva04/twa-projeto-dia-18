@@ -12,21 +12,19 @@ const populates = [
   { path: 'equipaVisitante', select: 'nome idTheSportsDB estadio urlEmblema' },
   { path: 'liga', select: 'nome' },
 ]
-
-function naoEncontrado(res) {
-  return res.status(404).json({ message: 'Jogo não encontrado.' })
+function naoEncontrado(res) { return res.status(404).json({ message: 'Jogo não encontrado.' }) }
+function escaparRegex(valor) { return valor.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&') }
+function dataISOValida(valor) {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false
+  const data = new Date(valor + 'T00:00:00.000Z')
+  return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === valor
 }
-function escaparRegex(valor) {
-  return valor.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&')
-}
-
 router.param('id', async (req, res, next, id) => {
   if (!mongoose.isObjectIdOrHexString(id)) return naoEncontrado(res)
   req.jogo = await Jogo.findById(id)
   if (!req.jogo) return naoEncontrado(res)
   next()
 })
-
 router.get('/', async (req, res) => {
   const page = Number(req.query.page ?? 1)
   const q = req.query.q ?? ''
@@ -50,16 +48,12 @@ router.get('/', async (req, res) => {
     Jogo.find(filtro).sort({ dataJogo: 1, _id: 1 }).skip((page - 1) * porPagina).limit(porPagina).populate(populates),
     Jogo.countDocuments(filtro),
   ])
-  res.json({ items, page, pages: Math.max(1, Math.ceil(total / porPagina)) })
+  res.json({ items, page, pages: Math.max(1, Math.ceil(total / porPagina)), total })
 })
-
 router.get('/:id', async (req, res) => res.json(await req.jogo.populate(populates)))
-
 async function guardar(req, res, jogo, status) {
   if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) return res.status(400).json({ errors: { body: 'Envia um objeto JSON com os dados do jogo.' } })
-  const body = req.body
-  const dados = {}
-  const errors = {}
+  const body = req.body, dados = {}, errors = {}
   const textos = { nome: [3, 150], modalidade: [2, 60], estado: [2, 20], hora: [0, 5], local: [0, 120], descricao: [0, 2000], idTheSportsDB: [0, 30] }
   for (const [campo, [min, max]] of Object.entries(textos)) {
     if (body[campo] === undefined) continue
@@ -69,7 +63,7 @@ async function guardar(req, res, jogo, status) {
     dados[campo] = valor
   }
   for (const campo of ['nome', 'modalidade']) if (!dados[campo]) errors[campo] = 'Campo obrigatório.'
-  if (typeof body.dataJogo !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.dataJogo) || Number.isNaN(Date.parse(body.dataJogo))) errors.dataJogo = 'Indica uma data válida no formato AAAA-MM-DD.'
+  if (!dataISOValida(body.dataJogo)) errors.dataJogo = 'Indica uma data válida no formato AAAA-MM-DD.'
   else dados.dataJogo = new Date(body.dataJogo + 'T12:00:00.000Z')
   if (dados.estado && !estados.includes(dados.estado)) errors.estado = 'Escolhe um estado válido.'
   if (dados.hora && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(dados.hora)) errors.hora = 'A hora deve estar no formato HH:MM.'
@@ -81,7 +75,6 @@ async function guardar(req, res, jogo, status) {
   }
   for (const campo of ['equipaCasa', 'equipaVisitante']) if (typeof body[campo] !== 'string' || !body[campo].trim()) errors[campo] = 'Indica uma equipa existente pelo nome.'
   if (Object.keys(errors).length) return res.status(400).json({ errors })
-
   const [equipaCasa, equipaVisitante] = await Promise.all([
     Equipa.findOne({ nome: body.equipaCasa.trim() }).collation({ locale: 'pt', strength: 2 }),
     Equipa.findOne({ nome: body.equipaVisitante.trim() }).collation({ locale: 'pt', strength: 2 }),
@@ -105,9 +98,7 @@ async function guardar(req, res, jogo, status) {
   await jogo.save()
   res.status(status).json(await jogo.populate(populates))
 }
-
 router.post('/', (req, res) => guardar(req, res, new Jogo(), 201))
 router.put('/:id', (req, res) => guardar(req, res, req.jogo, 200))
 router.delete('/:id', async (req, res) => { await req.jogo.deleteOne(); res.status(204).end() })
-
 export default router
