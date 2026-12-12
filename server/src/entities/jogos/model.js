@@ -6,7 +6,7 @@ const schema = new mongoose.Schema({
   idTheSportsDB: { type: String, trim: true, maxlength: 30 },
   nome: { type: String, trim: true, required: true, minlength: 3, maxlength: 150 },
   dataJogo: { type: Date, required: true },
-  hora: { type: String, trim: true, match: /^(?:[01]\\d|2[0-3]):[0-5]\\d$/ },
+  hora: { type: String, trim: true, match: /^(?:[01]\d|2[0-3]):[0-5]\d$/ },
   modalidade: { type: String, trim: true, required: true, minlength: 2, maxlength: 60 },
   estado: { type: String, enum: ['Agendado', 'Em curso', 'Terminado', 'Adiado', 'Cancelado'], default: 'Agendado' },
   resultadoCasa: { type: Number, min: 0, max: 99, validate: Number.isInteger },
