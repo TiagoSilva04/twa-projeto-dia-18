@@ -14,7 +14,7 @@
 | Tiago Silva | a22409037 | Equipas | `search_all_teams.php?l=English_Premier_League` · `lookupteam.php?id=...` |
 | Eduardo Sousa | a22409045 | Jogadores | `searchplayers.php?p=...` · `lookupplayer.php?id=...` |
 | Diogo Costa | a22409971 | Ligas | `all_leagues.php?c=England` · `lookupleague.php?id=...` |
-| Diogo Silva | a22410741 |Jogos | … |
+| Diogo Silva | a22410741 | Jogos | eventsseason.php?id=4328&s=2026-2027 · lookupevent.php?id=... |
 
 **Uma entidade por membro**, de ponta a ponta: ecrãs Vue (M1), modelo e endpoints (M2), secção do relatório (M3) — e as perguntas da parte B do teste são sobre *a tua* entidade. · **One entity per member**, end to end: Vue screens (M1), model and endpoints (M2), report section (M3) — and your part B test questions are about *your* entity.
 
@@ -64,7 +64,7 @@ npm install
 npm run dev
 ```
 
-Abrir o endereço indicado pelo Vite (habitualmente `http://localhost:5173`) e escolher **Jogadores**, **Equipas** ou **Ligas**. O seed carrega pelo menos dez equipas, dez ligas e uma equipa adicional usada pelos jogadores. O servidor guarda a referência à equipa e devolve o nome no detalhe.
+Abrir o endereço indicado pelo Vite (habitualmente `http://localhost:5173`) e escolher **Jogadores**, **Equipas**, **Ligas** ou **Jogos**. O seed carrega pelo menos dez equipas, dez ligas e uma equipa adicional usada pelos jogadores. O servidor guarda a referência à equipa e devolve o nome no detalhe.
 
 ## API de Equipas
 
@@ -106,6 +106,17 @@ Os campos são `nome` (obrigatório), `pais`, `desporto`, `temporada`, `divisao`
 
 No M1, a página também permite consultar ligas públicas na TheSportsDB por país (`all_leagues.php?c=...`) e consultar uma liga pelo identificador (`lookupleague.php?id=...`, função disponível na API da entidade). Os resultados públicos apresentados são apenas de consulta e não são guardados automaticamente. A chave usada é `123`. No M2, o CRUD usa a API local e MongoDB. O seed de `server/data/ligas.json` insere dez ligas sem duplicar registos quando é executado novamente.
 
+## API pública de Jogos
+
+A entidade Jogos usa a TheSportsDB v1 com a chave pública gratuita 123 (a chave de teste 3 pode estar desativada). Os URLs públicos estão centralizados em client/src/entities/jogos/api.js e todos os pedidos passam pelo getJSON partilhado.
+
+| Função | Endpoint | Limite gratuito |
+|---|---|---|
+| list() | eventsseason.php?id=4328&s=2026-2027 | 15 eventos por pedido |
+| get(id) | lookupevent.php?id=... | 1 evento por pedido |
+
+A lista consulta a época 2026–2027 da Premier League (ID 4328). Não há paginação porque o endpoint de época devolve no máximo 15 eventos no plano gratuito. A API v1 permite 30 pedidos por minuto; ao exceder o limite responde com HTTP 429 e é necessário aguardar um minuto. Os jogos criados pelo formulário ficam num array em memória no api.js, aparecem primeiro na lista e estão marcados como Local. Não existe persistência no M1: ao recarregar a aplicação, os jogos locais desaparecem.
+
 ## Quem fez o quê
 
 | Membro | Entidade | Contribuição nesta versão |
@@ -113,7 +124,7 @@ No M1, a página também permite consultar ligas públicas na TheSportsDB por pa
 | Eduardo Sousa | Jogadores | Ecrãs Vue, rotas, API CRUD, modelo Mongoose e dados iniciais. Base do servidor e ligação ao Vite para testar esta entidade. |
 | Tiago Silva | Equipas | Ecrãs Vue, API CRUD, modelo Mongoose, pesquisa/paginação, relação com Jogadores e seed de equipas. |
 | Diogo Costa | Ligas | Ecrãs Vue, rotas, consulta da TheSportsDB, API CRUD, modelo Mongoose, relação opcional com a equipa campeã e seed de ligas. |
-| Diogo Silva | Jogos | Entidade atribuída. |
+| Diogo Silva | Jogos | Lista, detalhe, formulário, rotas, navegação e integração com TheSportsDB v1; criação local em memória. |
 
 ## O que corrigimos do M1
 
@@ -121,4 +132,4 @@ Substituímos os itens de exemplo pelos ecrãs de Jogadores e Equipas e ligámos
 
 ## Declaração de IA
 
-Foi usada ajuda de IA no desenvolvimento desta implementação e na revisão da documentação. A validação registada corresponde apenas aos comandos e verificações executados localmente; consultar o estado dos testes no PR antes da entrega.
+Foi usada ajuda de IA na implementação da entidade Jogos e na revisão da documentação. A IA foi usada em client/src/entities/jogos/api.js, JogoList.vue, JogoDetail.vue, JogoForm.vue, JogoNew.vue, e na integração em client/src/router.js, client/src/App.vue, client/src/Home.vue e README.md. A implementação foi revista face à documentação oficial da TheSportsDB; o build e a execução no browser devem ser confirmados localmente antes da entrega.

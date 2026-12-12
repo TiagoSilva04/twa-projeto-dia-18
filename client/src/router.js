@@ -9,6 +9,9 @@ import EquipaEdit from './entities/equipas/EquipaEdit.vue'
 import LigaList from './entities/ligas/LigaList.vue'
 import LigaDetail from './entities/ligas/LigaDetail.vue'
 import LigaEdit from './entities/ligas/LigaEdit.vue'
+import JogoList from './entities/jogos/JogoList.vue'
+import JogoDetail from './entities/jogos/JogoDetail.vue'
+import JogoNew from './entities/jogos/JogoNew.vue'
 
 const routes = [
   { path: '/', component: Home },
@@ -24,6 +27,9 @@ const routes = [
   { path: '/ligas/new', component: LigaEdit },
   { path: '/ligas/:id/edit', component: LigaEdit },
   { path: '/ligas/:id', component: LigaDetail },
+  { path: '/jogos', component: JogoList },
+  { path: '/jogos/new', component: JogoNew },
+  { path: '/jogos/:id', component: JogoDetail },
 ]
 
 export default createRouter({ history: createWebHistory(), routes })
