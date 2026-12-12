@@ -6,7 +6,7 @@
       <li>Tiago Silva — Equipas</li>
       <li>Eduardo Sousa — Jogadores</li>
       <li>Diogo Costa — Ligas</li>
-      <li>Diogo Silva — Jogos</li>
+      <li>Diogo Silva — Jogos (<RouterLink to="/jogos">abrir</RouterLink>)</li>
     </ul>
   </main>
 </template>
