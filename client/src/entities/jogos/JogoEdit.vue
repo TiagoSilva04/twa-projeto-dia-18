@@ -81,8 +81,9 @@ async function guardar() {
       <p><label for="liga">Liga (opcional)</label><input id="liga" v-model.trim="valores.liga" maxlength="100"><span v-if="errosServidor.liga" role="alert">{{ errosServidor.liga }}</span></p>
       <p><label for="resultadoCasa">Resultado casa (opcional)</label><input id="resultadoCasa" v-model="valores.resultadoCasa" type="number" min="0" max="99"><span v-if="errosServidor.resultadoCasa" role="alert">{{ errosServidor.resultadoCasa }}</span></p>
       <p><label for="resultadoVisitante">Resultado visitante (opcional)</label><input id="resultadoVisitante" v-model="valores.resultadoVisitante" type="number" min="0" max="99"><span v-if="errosServidor.resultadoVisitante" role="alert">{{ errosServidor.resultadoVisitante }}</span></p>
-      <p><label for="local">Estádio/local</label><input id="local" v-model.trim="valores.local" maxlength="120"></p>
-      <p><label for="descricao">Descrição</label><textarea id="descricao" v-model.trim="valores.descricao" maxlength="2000"></textarea></p>
+      <p><label for="local">Estádio/local</label><input id="local" v-model.trim="valores.local" maxlength="120"><span v-if="errosServidor.local" role="alert">{{ errosServidor.local }}</span></p>
+      <p><label for="descricao">Descrição</label><textarea id="descricao" v-model.trim="valores.descricao" maxlength="2000"></textarea><span v-if="errosServidor.descricao" role="alert">{{ errosServidor.descricao }}</span></p>
+      <p v-if="errosServidor.body" role="alert">{{ errosServidor.body }}</p>
       <p v-if="erroGuardar" role="alert">{{ erroGuardar }}</p>
       <button :disabled="aGuardar || !equipas.length">{{ aGuardar ? 'A guardar…' : 'Guardar' }}</button>
       <RouterLink to="/jogos">Cancelar</RouterLink>
