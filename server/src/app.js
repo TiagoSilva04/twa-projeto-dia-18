@@ -2,6 +2,7 @@ import express from 'express'
 import equipasRouter from './entities/equipas/router.js'
 import jogadoresRouter from './entities/jogadores/router.js'
 import ligasRouter from './entities/ligas/router.js'
+import jogosRouter from './entities/jogos/router.js'
 
 const app = express()
 
@@ -9,6 +10,7 @@ app.use(express.json())
 app.use('/api/equipas', equipasRouter)
 app.use('/api/jogadores', jogadoresRouter)
 app.use('/api/ligas', ligasRouter)
+app.use('/api/jogos', jogosRouter)
 app.use((req, res) => res.status(404).json({ message: 'Rota não encontrada.' }))
 
 app.use((err, req, res, next) => {
