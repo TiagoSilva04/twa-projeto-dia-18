@@ -24,4 +24,6 @@ schema.pre('validate', function () {
   }
 })
 
+schema.index({ nome: 1 }, { unique: true })
+
 export default mongoose.model('Jogo', schema, 'jogos')
