@@ -108,14 +108,14 @@ No M1, a página também permite consultar ligas públicas na TheSportsDB por pa
 
 ## API pública de Jogos
 
-A entidade Jogos usa a TheSportsDB v1 com a chave pública gratuita 123 (a chave de teste 3 pode estar desativada). Os URLs públicos estão centralizados em client/src/entities/jogos/api.js e todos os pedidos passam pelo getJSON partilhado.
+A entidade Jogos consultou a TheSportsDB v1 no M1, com a chave pública gratuita 123 (a chave de teste 3 pode estar desativada). No M2, a persistência e o CRUD passam pela API local Express/MongoDB descrita abaixo.
 
 | Função | Endpoint | Limite gratuito |
 |---|---|---|
 | list() | eventsseason.php?id=4328&s=2026-2027 | 15 eventos por pedido |
 | get(id) | lookupevent.php?id=... | 1 evento por pedido |
 
-A lista consulta a época 2026–2027 da Premier League (ID 4328). Não há paginação porque o endpoint de época devolve no máximo 15 eventos no plano gratuito. A API v1 permite 30 pedidos por minuto; ao exceder o limite responde com HTTP 429 e é necessário aguardar um minuto. Os jogos criados pelo formulário ficam num array em memória no api.js, aparecem primeiro na lista e estão marcados como Local. Não existe persistência no M1: ao recarregar a aplicação, os jogos locais desaparecem.
+No M1, a lista consultava a época 2026–2027 da Premier League (ID 4328), sem paginação, devido ao limite gratuito de 15 eventos por pedido. A API v1 permite 30 pedidos por minuto; ao exceder o limite responde com HTTP 429 e é necessário aguardar um minuto. A versão M2 substitui a persistência em memória pelo CRUD local.
 
 ## Quem fez o quê
 
@@ -124,7 +124,7 @@ A lista consulta a época 2026–2027 da Premier League (ID 4328). Não há pagi
 | Eduardo Sousa | Jogadores | Ecrãs Vue, rotas, API CRUD, modelo Mongoose e dados iniciais. Base do servidor e ligação ao Vite para testar esta entidade. |
 | Tiago Silva | Equipas | Ecrãs Vue, API CRUD, modelo Mongoose, pesquisa/paginação, relação com Jogadores e seed de equipas. |
 | Diogo Costa | Ligas | Ecrãs Vue, rotas, consulta da TheSportsDB, API CRUD, modelo Mongoose, relação opcional com a equipa campeã e seed de ligas. |
-| Diogo Silva | Jogos | Lista, detalhe, formulário, rotas, navegação e integração com TheSportsDB v1; criação local em memória. |
+| Diogo Silva | Jogos | Lista paginada, detalhe, formulário reutilizável, CRUD Express/MongoDB, relações com Equipas e Ligas e seed idempotente. |
 
 ## O que corrigimos do M1
 
@@ -158,4 +158,4 @@ O seed `server/data/jogos.json` usa nomes de equipas e liga existentes em `equip
 
 ## Declaração de IA
 
-Foi usada ajuda de IA na implementação da entidade Jogos e na revisão da documentação. A IA foi usada em client/src/entities/jogos/api.js, JogoList.vue, JogoDetail.vue, JogoForm.vue, JogoNew.vue, e na integração em client/src/router.js, client/src/App.vue, client/src/Home.vue e README.md. A implementação foi revista face à documentação oficial da TheSportsDB; o build e a execução no browser devem ser confirmados localmente antes da entrega.
+Foi usada ajuda de IA na implementação e revisão da entidade Jogos. A IA foi usada em client/src/entities/jogos/api.js, JogoList.vue, JogoDetail.vue, JogoEdit.vue, JogoForm.vue, server/src/entities/jogos/model.js, server/src/entities/jogos/router.js e nos dados iniciais server/data/jogos.json. A integração com a estrutura partilhada foi revista em client/src/router.js, client/src/App.vue, server/src/app.js, server/src/seed.js e README.md. O build e a execução no browser devem ser confirmados localmente antes da entrega.
