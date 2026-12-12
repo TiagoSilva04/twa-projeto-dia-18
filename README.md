@@ -130,6 +130,27 @@ A lista consulta a época 2026–2027 da Premier League (ID 4328). Não há pagi
 
 Substituímos os itens de exemplo pelos ecrãs de Jogadores e Equipas e ligámos as rotas à navegação. As equipas e as ligas M1 consultam a TheSportsDB; a versão M2 passa a ler e guardar dados pela API local. O modelo mínimo de Equipa do PR de Jogadores foi ampliado na mesma coleção, mantendo o campo e a referência `Jogador.equipa`. O seed prepara equipas e uma amostra de jogadores em `server/data/`.
 
+
+## API M2 de Jogos
+
+A entidade Jogos passa a usar a API local Express/MongoDB. O modelo Mongoose chama-se `Jogo` e usa a coleção `jogos`, com `timestamps: true`. Os campos relacionais acordados nesta implementação são `equipaCasa` e `equipaVisitante`, ambos `ObjectId` com `ref: 'Equipa'`; a equipa é o modelo `Equipa` já existente em `server/src/entities/equipas/model.js` e a coleção é `equipas`. A relação opcional à liga usa `ref: 'Liga'`.
+
+| Método | Endpoint | Resultado |
+|---|---|---|
+| GET | `/api/jogos?page=1&q=Arsenal` | Lista paginada, com equipas e liga preenchidas |
+| GET | `/api/jogos/:id` | Detalhe com `populate('equipaCasa')` e `populate('equipaVisitante')` |
+| POST | `/api/jogos` | Cria jogo (201); recebe os nomes de equipas existentes |
+| PUT | `/api/jogos/:id` | Atualiza jogo (200) |
+| DELETE | `/api/jogos/:id` | Elimina jogo (204) |
+
+Os campos principais são `nome`, `dataJogo`, `hora`, `modalidade`, `estado`, `resultadoCasa`, `resultadoVisitante`, `equipaCasa`, `equipaVisitante`, `liga`, `local` e `descricao`. A data é obrigatória; a hora e os resultados são opcionais, permitindo jogos ainda não realizados. Os resultados só são apresentados quando existem. O modelo aplica validações de comprimento, enumeração, formato da hora, resultados inteiros não negativos, referências obrigatórias e timestamps.
+
+O formulário carrega as equipas existentes através de `GET /api/equipas` e envia os nomes selecionados; o servidor resolve esses nomes para os respetivos ObjectIds antes de guardar. O detalhe e a lista recebem as duas equipas através de `populate`.
+
+O seed `server/data/jogos.json` usa nomes de equipas e liga existentes em `equipas.json` e `ligas.json`; `server/src/seed.js` resolve os nomes e guarda as referências MongoDB. Os jogos do seed são dados demonstrativos, não um calendário oficial.
+
+**A validar com Tiago antes de integrar:** confirmar que aceita os nomes `equipaCasa` e `equipaVisitante` e o modelo/coleção `Equipa`/`equipas` (que já são os identificadores usados no código atual); confirmar também que o seed de Equipas mantém os nomes usados em `server/data/jogos.json`. Se Tiago já tiver uma convenção diferente na sua branch de Equipas, ajustar estes identificadores e os dados iniciais em conjunto antes do merge.
+
 ## Declaração de IA
 
 Foi usada ajuda de IA na implementação da entidade Jogos e na revisão da documentação. A IA foi usada em client/src/entities/jogos/api.js, JogoList.vue, JogoDetail.vue, JogoForm.vue, JogoNew.vue, e na integração em client/src/router.js, client/src/App.vue, client/src/Home.vue e README.md. A implementação foi revista face à documentação oficial da TheSportsDB; o build e a execução no browser devem ser confirmados localmente antes da entrega.
