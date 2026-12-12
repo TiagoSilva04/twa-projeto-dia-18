@@ -131,6 +131,89 @@ No M1, a lista consultava a época 2026–2027 da Premier League (ID 4328), sem 
 Substituímos os itens de exemplo pelos ecrãs de Jogadores e Equipas e ligámos as rotas à navegação. As equipas e as ligas M1 consultam a TheSportsDB; a versão M2 passa a ler e guardar dados pela API local. O modelo mínimo de Equipa do PR de Jogadores foi ampliado na mesma coleção, mantendo o campo e a referência `Jogador.equipa`. O seed prepara equipas e uma amostra de jogadores em `server/data/`.
 
 
+## Jogos — arranque local e testes de aceitação
+
+### Configuração
+
+Requisitos: Node.js 22 ou superior, npm e MongoDB Community Server a correr localmente em `127.0.0.1:27017`.
+
+O exemplo de configuração está em `server/.env.example`. Copia-o para `server/.env` e ajusta a URI se necessário:
+
+```sh
+cd server
+cp .env.example .env
+npm install
+npm run seed
+npm run dev
+```
+
+O ficheiro `server/.env` é ignorado pelo Git através da regra `.env` na raiz do repositório. Não publiques credenciais nem adiciones o ficheiro real ao commit.
+
+Noutro terminal, inicia o cliente:
+
+```sh
+cd client
+npm install
+npm run dev
+```
+
+Abre o URL indicado pelo Vite (por omissão, `http://localhost:5173`). O proxy já configurado em `client/vite.config.js` encaminha os pedidos `/api` para o servidor Express, usando a porta definida em `server/.env` (por omissão, 3000).
+
+### Endpoints CRUD
+
+| Método | Endpoint | Comportamento |
+|---|---|---|
+| GET | `/api/jogos?page=1&q=Arsenal` | Lista paginada (10 por página); pesquisa por jogo, equipa, modalidade, estado ou local |
+| GET | `/api/jogos/:id` | Devolve um jogo com as relações de equipa da casa, equipa visitante e liga preenchidas |
+| POST | `/api/jogos` | Cria um jogo e responde 201 |
+| PUT | `/api/jogos/:id` | Atualiza um jogo e responde 200 |
+| DELETE | `/api/jogos/:id` | Elimina um jogo e responde 204 |
+
+Para POST/PUT, enviar `nome`, `dataJogo` (`AAAA-MM-DD`), `modalidade`, `equipaCasa` e `equipaVisitante`. As equipas são enviadas pelos nomes existentes em `equipas`; o servidor resolve-as para ObjectIds. `hora`, `estado`, `resultadoCasa`, `resultadoVisitante`, `liga`, `local` e `descricao` são opcionais conforme as validações do modelo. As respostas de validação usam HTTP 400 e JSON; identificadores inválidos ou jogos inexistentes usam HTTP 404. Os erros gerais continuam a passar pelo middleware comum do servidor.
+
+### Seed e persistência
+
+Com o MongoDB local ligado, executa o seed duas vezes:
+
+```sh
+cd server
+npm run seed
+npm run seed
+```
+
+O seed de Jogos usa `updateOne` com `upsert: true` e `$setOnInsert`, com o nome do jogo como chave, e o modelo declara um índice único em `nome`. A segunda execução deve manter a mesma quantidade de documentos, sem duplicar os jogos de exemplo. As equipas são semeadas antes dos jogos; as referências `equipaCasa` e `equipaVisitante` são resolvidas para documentos reais da coleção `equipas`.
+
+### Roteiro de verificação manual no navegador
+
+1. Abre **Jogos** e confirma que a lista apresenta jogos e os nomes das duas equipas.
+2. Abre um jogo e confirma que aparecem equipa da casa, equipa visitante e liga (quando associada).
+3. Cria um jogo escolhendo duas equipas diferentes; confirma que surge no detalhe e na lista.
+4. Tenta criar um jogo com a mesma equipa nos dois lados ou com uma equipa inexistente; confirma a mensagem de validação junto ao campo.
+5. Edita o jogo e altera data, resultado ou local; confirma que os valores atualizados aparecem no detalhe.
+6. Reinicia apenas o processo Express (`Ctrl+C`, depois `npm run dev`) e volta a abrir o jogo. O registo deve continuar presente, por estar guardado no MongoDB.
+7. Elimina o jogo criado e confirma que desaparece da lista.
+
+### O que foi corrigido/evoluiu desde M1
+
+- A criação em memória foi substituída por persistência MongoDB através da API Express.
+- A lista passou a ter pesquisa e paginação no servidor; a listagem M1 da TheSportsDB estava limitada a 15 eventos por pedido no plano gratuito.
+- Criação, edição e eliminação passaram a usar endpoints CRUD locais.
+- As equipas da casa e visitante passaram a ser referências Mongoose para a entidade Equipas; a liga é uma relação opcional.
+- A criação e edição usam o mesmo formulário e apresentam erros de validação do servidor junto dos campos.
+- A integração reutiliza a ligação MongoDB, o servidor Express, o middleware de erros e o proxy Vite já existentes no projeto.
+
+### Contribuição — Jogos
+
+**Diogo Silva — Jogos:** implementação da listagem paginada/pesquisável, detalhe, criação, edição e eliminação; formulário reutilizável; API cliente; modelo Mongoose e endpoints Express; relações com Equipas e Ligas; dados de seed e documentação. Código da entidade em `client/src/entities/jogos/` e `server/src/entities/jogos/`; integração nas rotas do cliente, montagem da API e seed partilhados.
+
+### Utilização e verificação de ajuda de IA
+
+Foi utilizada ajuda de IA para estruturar e implementar componentes Vue, API cliente, modelo Mongoose, router Express, validações, seed e documentação da entidade Jogos. Também foi usada para rever a integração em `client/src/App.vue`, `client/src/router.js`, `server/src/app.js`, `server/src/seed.js`, `client/vite.config.js`, `.gitignore` e `server/.env.example`.
+
+A verificação feita nesta branch foi uma revisão estática dos imports, rotas, configuração do proxy, reutilização de `ligarMongo()`, middleware comum, referências às duas equipas e lógica idempotente do seed. **Não foi possível executar nesta sessão** o clone limpo, build, testes de navegador, seed contra MongoDB real ou reinício do servidor: o ambiente não conseguiu aceder a `github.com` e não dispõe de MongoDB/Docker. Esses testes ficam por executar localmente seguindo os passos acima; não são apresentados como testes já aprovados.
+
+---
+
 ## API M2 de Jogos
 
 A entidade Jogos passa a usar a API local Express/MongoDB. O modelo Mongoose chama-se `Jogo` e usa a coleção `jogos`, com `timestamps: true`. Os campos relacionais acordados nesta implementação são `equipaCasa` e `equipaVisitante`, ambos `ObjectId` com `ref: 'Equipa'`; a equipa é o modelo `Equipa` já existente em `server/src/entities/equipas/model.js` e a coleção é `equipas`. A relação opcional à liga usa `ref: 'Liga'`.
