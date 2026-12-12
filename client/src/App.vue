@@ -9,6 +9,7 @@
     <RouterLink to="/jogadores">Jogadores</RouterLink>
     <RouterLink to="/equipas">Equipas</RouterLink>
     <RouterLink to="/ligas">Ligas</RouterLink>
+    <RouterLink to="/jogos">Jogos</RouterLink>
   </nav>
   <RouterView />
 </template>
