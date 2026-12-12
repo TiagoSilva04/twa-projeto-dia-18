@@ -147,6 +147,11 @@ Os campos principais são `nome`, `dataJogo`, `hora`, `modalidade`, `estado`, `r
 
 O formulário carrega as equipas existentes através de `GET /api/equipas` e envia os nomes selecionados; o servidor resolve esses nomes para os respetivos ObjectIds antes de guardar. O detalhe e a lista recebem as duas equipas através de `populate`.
 
+
+A listagem usa 10 registos por página e aceita `q` para pesquisar nome do jogo, equipa, modalidade, estado ou local. A interface reutiliza o mesmo formulário para criar e editar e pede confirmação antes de eliminar. Erros de validação são enviados como JSON com HTTP 400; IDs inválidos ou inexistentes respondem com HTTP 404 em JSON. Os erros de campo são apresentados junto aos respetivos campos no formulário.
+
+O seed de Jogos contém 10 registos. A inserção usa `updateOne` com `upsert: true` e `$setOnInsert`, identificando cada jogo pelo nome; o modelo também define um índice único nesse campo. Assim, executar o seed novamente não insere cópias dos mesmos jogos. A idempotência foi verificada na estrutura do código, mas a execução repetida contra MongoDB real continua pendente.
+
 O seed `server/data/jogos.json` usa nomes de equipas e liga existentes em `equipas.json` e `ligas.json`; `server/src/seed.js` resolve os nomes e guarda as referências MongoDB. Os jogos do seed são dados demonstrativos, não um calendário oficial.
 
 **A validar com Tiago antes de integrar:** confirmar que aceita os nomes `equipaCasa` e `equipaVisitante` e o modelo/coleção `Equipa`/`equipas` (que já são os identificadores usados no código atual); confirmar também que o seed de Equipas mantém os nomes usados em `server/data/jogos.json`. Se Tiago já tiver uma convenção diferente na sua branch de Equipas, ajustar estes identificadores e os dados iniciais em conjunto antes do merge.
