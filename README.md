@@ -202,6 +202,24 @@ O seed de Jogos usa `updateOne` com `upsert: true` e `$setOnInsert`, com o nome 
 - A criação e edição usam o mesmo formulário e apresentam erros de validação do servidor junto dos campos.
 - A integração reutiliza a ligação MongoDB, o servidor Express, o middleware de erros e o proxy Vite já existentes no projeto.
 
+## O que corrigimos do M2
+
+- **Jogos:** a entidade passou a usar a nossa API (modelo, rotas, seed, criar, editar e apagar) em vez da TheSportsDB, com relações a Equipas e Ligas.
+- **Equipas:** já é possível guardar uma equipa sem ano de formação (o campo é opcional).
+- **Declaração de IA:** passou a cobrir todas as entidades (secção abaixo).
+
+## Declaração de IA
+
+Usámos ferramentas de IA generativa como apoio ao desenvolvimento, como a UC recomenda; o código foi revisto pelo grupo.
+
+| Entidade | Membro | Uso de IA |
+|---|---|---|
+| Equipas | Tiago Silva | _a confirmar pelo membro_ |
+| Jogadores | Eduardo Sousa | _a confirmar pelo membro_ |
+| Ligas | Diogo Costa | _a confirmar pelo membro_ |
+| Jogos | Diogo Silva | Apoio na implementação e na documentação da entidade (ver «Utilização e verificação de ajuda de IA»). |
+| Correções do M2 | Grupo | A correção do ano de formação das Equipas e esta secção do README foram feitas com apoio de IA (Claude). |
+
 ### Contribuição — Jogos
 
 **Diogo Silva — Jogos:** implementação da listagem paginada/pesquisável, detalhe, criação, edição e eliminação; formulário reutilizável; API cliente; modelo Mongoose e endpoints Express; relações com Equipas e Ligas; dados de seed e documentação. Código da entidade em `client/src/entities/jogos/` e `server/src/entities/jogos/`; integração nas rotas do cliente, montagem da API e seed partilhados.
