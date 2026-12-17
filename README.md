@@ -213,9 +213,9 @@ Usámos ferramentas de IA generativa como apoio ao desenvolvimento, como a UC re
 
 | Entidade | Membro | Uso de IA |
 |---|---|---|
-| Equipas | Tiago Silva | _a confirmar pelo membro_ |
-| Jogadores | Eduardo Sousa | _a confirmar pelo membro_ |
-| Ligas | Diogo Costa | _a confirmar pelo membro_ |
+| Equipas | Tiago Silva | Apoio no desenvolvimento e na revisão da documentação. |
+| Jogadores | Eduardo Sousa | Apoio na implementação dos ecrãs, da API e do seed, e na documentação. |
+| Ligas | Diogo Costa | Apoio no desenvolvimento e na revisão da documentação. |
 | Jogos | Diogo Silva | Apoio na implementação e na documentação da entidade. |
 | Correções do M2 | Grupo | A correção do ano de formação das Equipas e esta secção do README foram feitas com apoio de IA. |
 
