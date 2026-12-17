@@ -108,14 +108,14 @@ No M1, a página também permite consultar ligas públicas na TheSportsDB por pa
 
 ## API pública de Jogos
 
-A entidade Jogos usa a TheSportsDB v1 com a chave pública gratuita 123 (a chave de teste 3 pode estar desativada). Os URLs públicos estão centralizados em client/src/entities/jogos/api.js e todos os pedidos passam pelo getJSON partilhado.
+A entidade Jogos consultou a TheSportsDB v1 no M1, com a chave pública gratuita 123 (a chave de teste 3 pode estar desativada). No M2, a persistência e o CRUD passam pela API local Express/MongoDB descrita abaixo.
 
 | Função | Endpoint | Limite gratuito |
 |---|---|---|
 | list() | eventsseason.php?id=4328&s=2026-2027 | 15 eventos por pedido |
 | get(id) | lookupevent.php?id=... | 1 evento por pedido |
 
-A lista consulta a época 2026–2027 da Premier League (ID 4328). Não há paginação porque o endpoint de época devolve no máximo 15 eventos no plano gratuito. A API v1 permite 30 pedidos por minuto; ao exceder o limite responde com HTTP 429 e é necessário aguardar um minuto. Os jogos criados pelo formulário ficam num array em memória no api.js, aparecem primeiro na lista e estão marcados como Local. Não existe persistência no M1: ao recarregar a aplicação, os jogos locais desaparecem.
+No M1, a lista consultava a época 2026–2027 da Premier League (ID 4328), sem paginação, devido ao limite gratuito de 15 eventos por pedido. A API v1 permite 30 pedidos por minuto; ao exceder o limite responde com HTTP 429 e é necessário aguardar um minuto. A versão M2 substitui a persistência em memória pelo CRUD local.
 
 ## Quem fez o quê
 
@@ -124,12 +124,121 @@ A lista consulta a época 2026–2027 da Premier League (ID 4328). Não há pagi
 | Eduardo Sousa | Jogadores | Ecrãs Vue, rotas, API CRUD, modelo Mongoose e dados iniciais. Base do servidor e ligação ao Vite para testar esta entidade. |
 | Tiago Silva | Equipas | Ecrãs Vue, API CRUD, modelo Mongoose, pesquisa/paginação, relação com Jogadores e seed de equipas. |
 | Diogo Costa | Ligas | Ecrãs Vue, rotas, consulta da TheSportsDB, API CRUD, modelo Mongoose, relação opcional com a equipa campeã e seed de ligas. |
-| Diogo Silva | Jogos | Lista, detalhe, formulário, rotas, navegação e integração com TheSportsDB v1; criação local em memória. |
+| Diogo Silva | Jogos | Lista paginada, detalhe, formulário reutilizável, CRUD Express/MongoDB, relações com Equipas e Ligas e seed idempotente. |
 
 ## O que corrigimos do M1
 
 Substituímos os itens de exemplo pelos ecrãs de Jogadores e Equipas e ligámos as rotas à navegação. As equipas e as ligas M1 consultam a TheSportsDB; a versão M2 passa a ler e guardar dados pela API local. O modelo mínimo de Equipa do PR de Jogadores foi ampliado na mesma coleção, mantendo o campo e a referência `Jogador.equipa`. O seed prepara equipas e uma amostra de jogadores em `server/data/`.
 
+
+## Jogos — arranque local e testes de aceitação
+
+### Configuração
+
+Requisitos: Node.js 22 ou superior, npm e MongoDB Community Server a correr localmente em `127.0.0.1:27017`.
+
+O exemplo de configuração está em `server/.env.example`. Copia-o para `server/.env` e ajusta a URI se necessário:
+
+```sh
+cd server
+cp .env.example .env
+npm install
+npm run seed
+npm run dev
+```
+
+O ficheiro `server/.env` é ignorado pelo Git através da regra `.env` na raiz do repositório. Não publiques credenciais nem adiciones o ficheiro real ao commit.
+
+Noutro terminal, inicia o cliente:
+
+```sh
+cd client
+npm install
+npm run dev
+```
+
+Abre o URL indicado pelo Vite (por omissão, `http://localhost:5173`). O proxy já configurado em `client/vite.config.js` encaminha os pedidos `/api` para o servidor Express, usando a porta definida em `server/.env` (por omissão, 3000).
+
+### Endpoints CRUD
+
+| Método | Endpoint | Comportamento |
+|---|---|---|
+| GET | `/api/jogos?page=1&q=Arsenal` | Lista paginada (10 por página); pesquisa por jogo, equipa, modalidade, estado ou local |
+| GET | `/api/jogos/:id` | Devolve um jogo com as relações de equipa da casa, equipa visitante e liga preenchidas |
+| POST | `/api/jogos` | Cria um jogo e responde 201 |
+| PUT | `/api/jogos/:id` | Atualiza um jogo e responde 200 |
+| DELETE | `/api/jogos/:id` | Elimina um jogo e responde 204 |
+
+Para POST/PUT, enviar `nome`, `dataJogo` (`AAAA-MM-DD`), `modalidade`, `equipaCasa` e `equipaVisitante`. As equipas são enviadas pelos nomes existentes em `equipas`; o servidor resolve-as para ObjectIds. `hora`, `estado`, `resultadoCasa`, `resultadoVisitante`, `liga`, `local` e `descricao` são opcionais conforme as validações do modelo. As respostas de validação usam HTTP 400 e JSON; identificadores inválidos ou jogos inexistentes usam HTTP 404. Os erros gerais continuam a passar pelo middleware comum do servidor.
+
+### Seed e persistência
+
+Com o MongoDB local ligado, executa o seed duas vezes:
+
+```sh
+cd server
+npm run seed
+npm run seed
+```
+
+O seed de Jogos usa `updateOne` com `upsert: true` e `$setOnInsert`, com o nome do jogo como chave, e o modelo declara um índice único em `nome`. A segunda execução deve manter a mesma quantidade de documentos, sem duplicar os jogos de exemplo. As equipas são semeadas antes dos jogos; as referências `equipaCasa` e `equipaVisitante` são resolvidas para documentos reais da coleção `equipas`.
+
+### Roteiro de verificação manual no navegador
+
+1. Abre **Jogos** e confirma que a lista apresenta jogos e os nomes das duas equipas.
+2. Abre um jogo e confirma que aparecem equipa da casa, equipa visitante e liga (quando associada).
+3. Cria um jogo escolhendo duas equipas diferentes; confirma que surge no detalhe e na lista.
+4. Tenta criar um jogo com a mesma equipa nos dois lados ou com uma equipa inexistente; confirma a mensagem de validação junto ao campo.
+5. Edita o jogo e altera data, resultado ou local; confirma que os valores atualizados aparecem no detalhe.
+6. Reinicia apenas o processo Express (`Ctrl+C`, depois `npm run dev`) e volta a abrir o jogo. O registo deve continuar presente, por estar guardado no MongoDB.
+7. Elimina o jogo criado e confirma que desaparece da lista.
+
+### O que foi corrigido/evoluiu desde M1
+
+- A criação em memória foi substituída por persistência MongoDB através da API Express.
+- A lista passou a ter pesquisa e paginação no servidor; a listagem M1 da TheSportsDB estava limitada a 15 eventos por pedido no plano gratuito.
+- Criação, edição e eliminação passaram a usar endpoints CRUD locais.
+- As equipas da casa e visitante passaram a ser referências Mongoose para a entidade Equipas; a liga é uma relação opcional.
+- A criação e edição usam o mesmo formulário e apresentam erros de validação do servidor junto dos campos.
+- A integração reutiliza a ligação MongoDB, o servidor Express, o middleware de erros e o proxy Vite já existentes no projeto.
+
+### Contribuição — Jogos
+
+**Diogo Silva — Jogos:** implementação da listagem paginada/pesquisável, detalhe, criação, edição e eliminação; formulário reutilizável; API cliente; modelo Mongoose e endpoints Express; relações com Equipas e Ligas; dados de seed e documentação. Código da entidade em `client/src/entities/jogos/` e `server/src/entities/jogos/`; integração nas rotas do cliente, montagem da API e seed partilhados.
+
+### Utilização e verificação de ajuda de IA
+
+Foi utilizada ajuda de IA para estruturar e implementar componentes Vue, API cliente, modelo Mongoose, router Express, validações, seed e documentação da entidade Jogos. Também foi usada para rever a integração em `client/src/App.vue`, `client/src/router.js`, `server/src/app.js`, `server/src/seed.js`, `client/vite.config.js`, `.gitignore` e `server/.env.example`.
+
+A verificação feita nesta branch foi uma revisão estática dos imports, rotas, configuração do proxy, reutilização de `ligarMongo()`, middleware comum, referências às duas equipas e lógica idempotente do seed. **Não foi possível executar nesta sessão** o clone limpo, build, testes de navegador, seed contra MongoDB real ou reinício do servidor: o ambiente não conseguiu aceder a `github.com` e não dispõe de MongoDB/Docker. Esses testes ficam por executar localmente seguindo os passos acima; não são apresentados como testes já aprovados.
+
+---
+
+## API M2 de Jogos
+
+A entidade Jogos passa a usar a API local Express/MongoDB. O modelo Mongoose chama-se `Jogo` e usa a coleção `jogos`, com `timestamps: true`. Os campos relacionais acordados nesta implementação são `equipaCasa` e `equipaVisitante`, ambos `ObjectId` com `ref: 'Equipa'`; a equipa é o modelo `Equipa` já existente em `server/src/entities/equipas/model.js` e a coleção é `equipas`. A relação opcional à liga usa `ref: 'Liga'`.
+
+| Método | Endpoint | Resultado |
+|---|---|---|
+| GET | `/api/jogos?page=1&q=Arsenal` | Lista paginada, com equipas e liga preenchidas |
+| GET | `/api/jogos/:id` | Detalhe com `populate('equipaCasa')` e `populate('equipaVisitante')` |
+| POST | `/api/jogos` | Cria jogo (201); recebe os nomes de equipas existentes |
+| PUT | `/api/jogos/:id` | Atualiza jogo (200) |
+| DELETE | `/api/jogos/:id` | Elimina jogo (204) |
+
+Os campos principais são `nome`, `dataJogo`, `hora`, `modalidade`, `estado`, `resultadoCasa`, `resultadoVisitante`, `equipaCasa`, `equipaVisitante`, `liga`, `local` e `descricao`. A data é obrigatória; a hora e os resultados são opcionais, permitindo jogos ainda não realizados. Os resultados só são apresentados quando existem. O modelo aplica validações de comprimento, enumeração, formato da hora, resultados inteiros não negativos, referências obrigatórias e timestamps.
+
+O formulário carrega as equipas existentes através de `GET /api/equipas` e envia os nomes selecionados; o servidor resolve esses nomes para os respetivos ObjectIds antes de guardar. O detalhe e a lista recebem as duas equipas através de `populate`.
+
+
+A listagem usa 10 registos por página e aceita `q` para pesquisar nome do jogo, equipa, modalidade, estado ou local. A interface reutiliza o mesmo formulário para criar e editar e pede confirmação antes de eliminar. Erros de validação são enviados como JSON com HTTP 400; IDs inválidos ou inexistentes respondem com HTTP 404 em JSON. Os erros de campo são apresentados junto aos respetivos campos no formulário.
+
+O seed de Jogos contém 10 registos. A inserção usa `updateOne` com `upsert: true` e `$setOnInsert`, identificando cada jogo pelo nome; o modelo também define um índice único nesse campo. Assim, executar o seed novamente não insere cópias dos mesmos jogos. A idempotência foi verificada na estrutura do código, mas a execução repetida contra MongoDB real continua pendente.
+
+O seed `server/data/jogos.json` usa nomes de equipas e liga existentes em `equipas.json` e `ligas.json`; `server/src/seed.js` resolve os nomes e guarda as referências MongoDB. Os jogos do seed são dados demonstrativos, não um calendário oficial.
+
+**A validar com Tiago antes de integrar:** confirmar que aceita os nomes `equipaCasa` e `equipaVisitante` e o modelo/coleção `Equipa`/`equipas` (que já são os identificadores usados no código atual); confirmar também que o seed de Equipas mantém os nomes usados em `server/data/jogos.json`. Se Tiago já tiver uma convenção diferente na sua branch de Equipas, ajustar estes identificadores e os dados iniciais em conjunto antes do merge.
+
 ## Declaração de IA
 
-Foi usada ajuda de IA na implementação da entidade Jogos e na revisão da documentação. A IA foi usada em client/src/entities/jogos/api.js, JogoList.vue, JogoDetail.vue, JogoForm.vue, JogoNew.vue, e na integração em client/src/router.js, client/src/App.vue, client/src/Home.vue e README.md. A implementação foi revista face à documentação oficial da TheSportsDB; o build e a execução no browser devem ser confirmados localmente antes da entrega.
+Foi usada ajuda de IA na implementação e revisão da entidade Jogos. A IA foi usada em client/src/entities/jogos/api.js, JogoList.vue, JogoDetail.vue, JogoEdit.vue, JogoForm.vue, server/src/entities/jogos/model.js, server/src/entities/jogos/router.js e nos dados iniciais server/data/jogos.json. A integração com a estrutura partilhada foi revista em client/src/router.js, client/src/App.vue, server/src/app.js, server/src/seed.js e README.md. O build e a execução no browser devem ser confirmados localmente antes da entrega.
