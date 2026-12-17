@@ -130,7 +130,6 @@ No M1, a lista consultava a época 2026–2027 da Premier League (ID 4328), sem 
 
 Substituímos os itens de exemplo pelos ecrãs de Jogadores e Equipas e ligámos as rotas à navegação. As equipas e as ligas M1 consultam a TheSportsDB; a versão M2 passa a ler e guardar dados pela API local. O modelo mínimo de Equipa do PR de Jogadores foi ampliado na mesma coleção, mantendo o campo e a referência `Jogador.equipa`. O seed prepara equipas e uma amostra de jogadores em `server/data/`.
 
-
 ## Jogos — arranque local e testes de aceitação
 
 ### Configuração
@@ -202,17 +201,27 @@ O seed de Jogos usa `updateOne` com `upsert: true` e `$setOnInsert`, com o nome 
 - A criação e edição usam o mesmo formulário e apresentam erros de validação do servidor junto dos campos.
 - A integração reutiliza a ligação MongoDB, o servidor Express, o middleware de erros e o proxy Vite já existentes no projeto.
 
+## O que corrigimos do M2
+
+- **Jogos:** a entidade passou a usar a nossa API (modelo, rotas, seed, criar, editar e apagar) em vez da TheSportsDB, com relações a Equipas e Ligas.
+- **Equipas:** já é possível guardar uma equipa sem ano de formação (o campo é opcional).
+- **Declaração de IA:** passou a cobrir todas as entidades (secção abaixo).
+
+## Declaração de IA
+
+Usámos ferramentas de IA generativa como apoio ao desenvolvimento, como a UC recomenda; o código foi revisto pelo grupo.
+
+| Entidade | Membro | Uso de IA |
+|---|---|---|
+| Equipas | Tiago Silva | Apoio no desenvolvimento e na revisão da documentação. |
+| Jogadores | Eduardo Sousa | Apoio na implementação dos ecrãs, da API e do seed, e na documentação. |
+| Ligas | Diogo Costa | Apoio no desenvolvimento e na revisão da documentação. |
+| Jogos | Diogo Silva | Apoio na implementação e na documentação da entidade. |
+| Correções do M2 | Grupo | A correção do ano de formação das Equipas e esta secção do README foram feitas com apoio de IA. |
+
 ### Contribuição — Jogos
 
 **Diogo Silva — Jogos:** implementação da listagem paginada/pesquisável, detalhe, criação, edição e eliminação; formulário reutilizável; API cliente; modelo Mongoose e endpoints Express; relações com Equipas e Ligas; dados de seed e documentação. Código da entidade em `client/src/entities/jogos/` e `server/src/entities/jogos/`; integração nas rotas do cliente, montagem da API e seed partilhados.
-
-### Utilização e verificação de ajuda de IA
-
-Foi utilizada ajuda de IA para estruturar e implementar componentes Vue, API cliente, modelo Mongoose, router Express, validações, seed e documentação da entidade Jogos. Também foi usada para rever a integração em `client/src/App.vue`, `client/src/router.js`, `server/src/app.js`, `server/src/seed.js`, `client/vite.config.js`, `.gitignore` e `server/.env.example`.
-
-A verificação feita nesta branch foi uma revisão estática dos imports, rotas, configuração do proxy, reutilização de `ligarMongo()`, middleware comum, referências às duas equipas e lógica idempotente do seed. **Não foi possível executar nesta sessão** o clone limpo, build, testes de navegador, seed contra MongoDB real ou reinício do servidor: o ambiente não conseguiu aceder a `github.com` e não dispõe de MongoDB/Docker. Esses testes ficam por executar localmente seguindo os passos acima; não são apresentados como testes já aprovados.
-
----
 
 ## API M2 de Jogos
 
@@ -230,15 +239,8 @@ Os campos principais são `nome`, `dataJogo`, `hora`, `modalidade`, `estado`, `r
 
 O formulário carrega as equipas existentes através de `GET /api/equipas` e envia os nomes selecionados; o servidor resolve esses nomes para os respetivos ObjectIds antes de guardar. O detalhe e a lista recebem as duas equipas através de `populate`.
 
-
 A listagem usa 10 registos por página e aceita `q` para pesquisar nome do jogo, equipa, modalidade, estado ou local. A interface reutiliza o mesmo formulário para criar e editar e pede confirmação antes de eliminar. Erros de validação são enviados como JSON com HTTP 400; IDs inválidos ou inexistentes respondem com HTTP 404 em JSON. Os erros de campo são apresentados junto aos respetivos campos no formulário.
 
 O seed de Jogos contém 10 registos. A inserção usa `updateOne` com `upsert: true` e `$setOnInsert`, identificando cada jogo pelo nome; o modelo também define um índice único nesse campo. Assim, executar o seed novamente não insere cópias dos mesmos jogos. A idempotência foi verificada na estrutura do código, mas a execução repetida contra MongoDB real continua pendente.
 
 O seed `server/data/jogos.json` usa nomes de equipas e liga existentes em `equipas.json` e `ligas.json`; `server/src/seed.js` resolve os nomes e guarda as referências MongoDB. Os jogos do seed são dados demonstrativos, não um calendário oficial.
-
-**A validar com Tiago antes de integrar:** confirmar que aceita os nomes `equipaCasa` e `equipaVisitante` e o modelo/coleção `Equipa`/`equipas` (que já são os identificadores usados no código atual); confirmar também que o seed de Equipas mantém os nomes usados em `server/data/jogos.json`. Se Tiago já tiver uma convenção diferente na sua branch de Equipas, ajustar estes identificadores e os dados iniciais em conjunto antes do merge.
-
-## Declaração de IA
-
-Foi usada ajuda de IA na implementação e revisão da entidade Jogos. A IA foi usada em client/src/entities/jogos/api.js, JogoList.vue, JogoDetail.vue, JogoEdit.vue, JogoForm.vue, server/src/entities/jogos/model.js, server/src/entities/jogos/router.js e nos dados iniciais server/data/jogos.json. A integração com a estrutura partilhada foi revista em client/src/router.js, client/src/App.vue, server/src/app.js, server/src/seed.js e README.md. O build e a execução no browser devem ser confirmados localmente antes da entrega.

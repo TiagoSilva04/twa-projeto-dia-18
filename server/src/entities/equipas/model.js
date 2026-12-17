@@ -10,7 +10,7 @@ const schema = new mongoose.Schema({
     type: Number,
     min: 1800,
     max: 2100,
-    validate: { validator: Number.isInteger, message: 'Indica um ano inteiro entre 1800 e 2100.' },
+    validate: { validator: value => value == null || Number.isInteger(value), message: 'Indica um ano inteiro entre 1800 e 2100.' },
   },
   estadio: { type: String, trim: true, maxlength: 120 },
   urlEmblema: {
