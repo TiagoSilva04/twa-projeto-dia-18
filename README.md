@@ -126,6 +126,15 @@ No M1, a lista consultava a época 2026–2027 da Premier League (ID 4328), sem 
 | Diogo Costa | Ligas | Ecrãs Vue, rotas, consulta da TheSportsDB, API CRUD, modelo Mongoose, relação opcional com a equipa campeã e seed de ligas. |
 | Diogo Silva | Jogos | Lista paginada, detalhe, formulário reutilizável, CRUD Express/MongoDB, relações com Equipas e Ligas e seed idempotente. |
 
+### M3 — PWA
+
+| Membro | Entidade | Contribuição no M3 |
+|---|---|---|
+| Eduardo Sousa | Jogadores | Comportamento sem rede nos ecrãs de Jogadores: a lista, o detalhe e a edição mostram uma mensagem quando os dados não estão disponíveis; sem rede, o Editar não aparece e o Apagar fica desativado; guardar sem rede mostra a falha. A última pesquisa fica guardada em `localStorage` (`jogadores.ultimaPesquisa`) e volta à caixa depois de um F5. Composable partilhado `useOnline.js`. |
+| Tiago Silva | Equipas | (a preencher) |
+| Diogo Costa | Ligas | (a preencher) |
+| Diogo Silva | Jogos | (a preencher) |
+
 ## O que corrigimos do M1
 
 Substituímos os itens de exemplo pelos ecrãs de Jogadores e Equipas e ligámos as rotas à navegação. As equipas e as ligas M1 consultam a TheSportsDB; a versão M2 passa a ler e guardar dados pela API local. O modelo mínimo de Equipa do PR de Jogadores foi ampliado na mesma coleção, mantendo o campo e a referência `Jogador.equipa`. O seed prepara equipas e uma amostra de jogadores em `server/data/`.
@@ -218,6 +227,7 @@ Usámos ferramentas de IA generativa como apoio ao desenvolvimento, como a UC re
 | Ligas | Diogo Costa | Apoio no desenvolvimento e na revisão da documentação. |
 | Jogos | Diogo Silva | Apoio na implementação e na documentação da entidade. |
 | Correções do M2 | Grupo | A correção do ano de formação das Equipas e esta secção do README foram feitas com apoio de IA. |
+| Jogadores (M3) | Eduardo Sousa | Apoio de IA na implementação do comportamento sem rede e da última pesquisa em `localStorage`; o código foi revisto e testado. |
 
 ### Contribuição — Jogos
 

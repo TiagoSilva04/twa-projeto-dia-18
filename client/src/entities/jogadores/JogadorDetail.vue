@@ -2,9 +2,11 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLoad } from '../../composables/useLoad.js'
+import { useOnline } from '../../composables/useOnline.js'
 import { get, remove } from './api.js'
 
 const route = useRoute()
+const online = useOnline()
 const router = useRouter()
 const aApagar = ref(false)
 const erroApagar = ref('')
@@ -17,7 +19,7 @@ async function apagar() {
     await remove(route.params.id)
     await router.push('/jogadores')
   } catch (err) {
-    erroApagar.value = err.message
+    erroApagar.value = navigator.onLine ? err.message : 'Sem rede: não foi possível apagar o jogador.'
   } finally {
     aApagar.value = false
   }
@@ -27,7 +29,10 @@ async function apagar() {
 <template>
   <RouterLink to="/jogadores">Voltar aos jogadores</RouterLink>
   <p v-if="loading">A carregar jogador…</p>
-  <p v-else-if="error" role="alert">{{ error }} <button @click="retry">Tentar novamente</button></p>
+  <p v-else-if="error" role="alert">
+    {{ online ? error : 'Sem rede: este jogador ainda não foi aberto neste dispositivo.' }}
+    <button @click="retry">Tentar novamente</button>
+  </p>
   <article v-else>
     <h1>{{ jogador.nome }}</h1>
     <dl>
@@ -35,8 +40,9 @@ async function apagar() {
       <dt>Nacionalidade</dt><dd>{{ jogador.nacionalidade || '—' }}</dd>
       <dt>Equipa</dt><dd>{{ jogador.equipa?.nome || '—' }}</dd>
     </dl>
-    <RouterLink :to="'/jogadores/' + jogador._id + '/edit'">Editar</RouterLink>
-    <button :disabled="aApagar" @click="apagar">Apagar</button>
+    <RouterLink v-if="online" :to="'/jogadores/' + jogador._id + '/edit'">Editar</RouterLink>
+    <button :disabled="aApagar || !online" @click="apagar">Apagar</button>
+    <p v-if="!online">Sem rede: só podes consultar. Editar e apagar voltam quando houver ligação.</p>
     <p v-if="erroApagar" role="alert">{{ erroApagar }}</p>
   </article>
 </template>
